@@ -158,12 +158,17 @@ end
 function p.item(frame)
 	gType = frame.args[1]
 	gCategory = ""
+
+	-- 【多子多福适配】本作用"地理"存聚落数据，而模块原生只有"灵地"类型；
+	-- 不加映射时 INFOBOX["地理"] 为 nil，会直接返回空串、信息框完全不显示。
+	-- 沿用掌门路既有的"法阵→法器"映射写法。
+	local realType = (gType == "法阵" and "法器") or (gType == "地理" and "灵地") or gType
  
 	local query = {
 	    ['_id'] = "Data:" .. gType .. "/" .. frame.args[2] .. ".json"
 	}
 	local data = mw.huiji.db.findOne(query)
-	local infobox = INFOBOX[gType == "法阵" and "法器" or gType]
+	local infobox = INFOBOX[realType]
  
 	if not data or not infobox then
 		return ""
@@ -171,7 +176,7 @@ function p.item(frame)
  
 	addGCategory(gType)
  
-	local str = "{{" .. (gType == "法阵" and "法器" or gType) .. "信息框"
+	local str = "{{" .. realType .. "信息框"
 	for k, v in pairs(infobox) do
 		if v == "addPinJie" then
 			str = str .. addPinJie(data["阶"], data["品"])

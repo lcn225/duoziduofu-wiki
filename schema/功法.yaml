@@ -50,6 +50,9 @@ fields:
     type: string
   - name: 登场章节
     type: string
+  - name: 抽奖档位
+    type: string
+    desc: '本 wiki 扩展，模块不渲染。仅"系统抽奖获得物"填：灰/白/绿/蓝/紫/金/暗金/红/彩（低→高）。如迷踪步为灰档、御兽诀为蓝档。普通功法不填。'
   - name: 备注
     type: string
     desc: 残缺程度、补足情况、与其他册的关系。
