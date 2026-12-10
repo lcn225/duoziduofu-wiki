@@ -1,0 +1,65 @@
+# 法器 schema —— 对应灰机 Data:法器/<名称>.json
+#
+# 【重要】字段名严格对齐 模块:信息框 INFOBOX["法器"]，不可改。
+# 本作称"法器"不称"法宝"（全文"法宝"0 次）。飞剑、符箓、阵幡、丹药容器都归此类。
+#
+# 品阶是本表最容易填错的地方，铁律：
+#   1. "不入品阶"是本作主流（回血丹/回气丹/辟谷丹/辟邪符/圆盾等），一律写 阶="无"，
+#      模块会渲染成"无品阶"，不要写"不入品阶"四个字（那不是阶值）。
+#   2. 阶只允许：无 / 一 / 二 / 三。本作无四阶以上。
+#   3. 品（下/中/上/极）原文极少标注，无据留空。
+#   4. **"二阶"大量充当计价单位**，不代表该物是二阶法器。判据：若句子在讲"花了多少/换了多少"，
+#      那是价格不是品阶。符箓尤甚：原文从未给符箓标品阶。
+
+entity: 法器
+naming:
+  file: "data/法器/<名称>.json"
+  page: "pages/法器/<名称>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+  - name: 范畴
+    type: string
+    desc: 固定填"法器"。
+  - name: 阶
+    type: string
+    desc: '只填 无 / 一 / 二 / 三。"不入品阶"→填"无"。'
+  - name: 品
+    type: string
+    desc: 只填 下 / 中 / 上 / 极；原文未标留空。
+  - name: 种类
+    type: string
+    desc: '分类渲染。取值：飞剑 / 盾 / 符箓 / 丹药 / 阵幡 / 刀 / 枪 / 甲 / 其他。'
+  - name: 价格
+    type: string
+    desc: '统一折算为二阶计价，如"二阶八枚"。纯计价单位不写入"阶"字段。'
+  - name: 器灵
+    type: array[string]
+    desc: 器灵。本作仅三才幡阵等极少数有类似物，多留空。
+  - name: 属性
+    type: array[string]
+    desc: 分类渲染。如"火"、"防御"、"气血"。原文有描述才填。
+  - name: 自带技能
+    type: array[string]
+    desc: 分类渲染。法器附带的术法/效果名。
+  - name: 相关
+    type: array[string]
+    desc: 持有者、炼制者、相关事件。
+  - name: 介绍
+    type: string
+    desc: 形制、材质、来历、实战表现。原文细节写这里。
+  - name: 配图
+    type: string
+  - name: caption
+    type: string
+  - name: 登场章节
+    type: string
+    desc: 本 wiki 扩展，模块不渲染。
+  - name: 备注
+    type: string
+    desc: 口径说明。品阶争议（计价 vs 品阶）必须写在此处。
+
+# 条目页引用：{{#invoke:信息框|item|法器|{{PAGENAME}}}}
+# 法阵也可走本表（模块内部把"法阵"映射到"法器"信息框）。

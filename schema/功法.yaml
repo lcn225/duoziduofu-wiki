@@ -1,0 +1,57 @@
+# 功法 schema —— 对应灰机 Data:功法/<名称>.json
+#
+# 【重要】字段名严格对齐 模块:信息框 INFOBOX["功法"]，不可改。
+# 本作功法实况：绝大多数是"各路子弄到残卷、自己发挥水平补足"（第3章），
+# 因此成体系的功法极少，品阶多数不明，体系分类不存在。
+
+entity: 功法
+naming:
+  file: "data/功法/<名称>.json"
+  page: "pages/功法/<名称>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+    desc: 原书名，如"桂氏气血经练气篇"、"惠氏盾舞术"、"基础御剑术"。
+  - name: 范畴
+    type: string
+    desc: 固定填"功法"。
+  - name: 阶
+    type: string
+    desc: '只填 无 / 一 / 二 / 三。本作功法极少标品阶，多数填"无"或留空。'
+  - name: 品
+    type: string
+    desc: 下 / 中 / 上 / 极；原文未标留空。
+  - name: 种类
+    type: string
+    desc: '分类渲染。取值：练气 / 炼体 / 术法 / 御剑 / 军阵 / 其他。本作"练气篇/炼体篇"分册常见，按册建条目或合条目录各册。'
+  - name: 体系
+    type: string
+    desc: '分类渲染。**一律留空**——本作无儒家唯心/外道这类体系划分。'
+  - name: 修炼者
+    type: array[string]
+    desc: 已知修炼者，如"桂冈"、"桂家子弟"。
+  - name: 来源
+    type: array[string]
+    desc: 传承来源，如"桂家祖传"、"惠大寅亲传"。
+  - name: 属性
+    type: string
+    desc: 功法属性/法门要点，如"体外功，需持双盾"。
+  - name: 价格
+    type: string
+    desc: 折算二阶计价；原文未给留空。
+  - name: 介绍
+    type: string
+    desc: 效果、层次、实战描述。
+  - name: 配图
+    type: string
+  - name: caption
+    type: string
+  - name: 登场章节
+    type: string
+  - name: 备注
+    type: string
+    desc: 残缺程度、补足情况、与其他册的关系。
+
+# 条目页引用：{{#invoke:信息框|item|功法|{{PAGENAME}}}}

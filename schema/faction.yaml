@@ -1,6 +1,12 @@
 # 势力 schema —— 对应灰机 Data:势力/<名称>.json
-# 字段清单严格对齐掌门路 Excel 表头（zml_huiji_dataV7_势力.csv）。
-# 铁律：只收原文明确有据字段；出处只写章节，不写行号；未知留空，禁止臆造。
+#
+# 【重要】字段名借掌门路（zml_huiji_dataV7_势力.csv）以兼容 模块:信息框；
+# 但取值按《世界观基线.md》，不按掌门路。
+#
+# 本作没有"门派"这种稳定组织。原文明写的势力形态是：
+#   劫修团伙（洪晃一伙）、修真大族（萧家/郑家/桂家）、乡侯府与朝廷、宗族、商号。
+# 填"大类"时照这些原词，不要套"超级宗门""一流宗门"之类掌门路分级——
+# 本作筑基已是顶层，宗门体系根本不存在。
 
 entity: 势力
 naming:
@@ -13,31 +19,40 @@ fields:
     required: true
   - name: 范畴
     type: string
-    desc: 掌门路统一填"势力"。
+    desc: 固定填"势力"。
   - name: 大类
     type: string
-    desc: 如"超级宗门"，按原文实际分类。
+    desc: '分类渲染。取值照原文：劫修团伙 / 修真大族 / 乡侯府 / 朝廷 / 宗族 / 商号。无明确类别可留空，不要硬凑。'
   - name: 体系
     type: string
-    desc: 如"儒家唯心""外道"。
+    desc: '分类渲染。本作功法不分体系（无儒家唯心/外道这类划分），**一律留空**。'
   - name: 地域
     type: string
+    desc: 活动范围/辖地，写到乡、庄一级。分类渲染。
   - name: 山门
     type: string
+    desc: 据点，如"萧家山门"。本作多为寨、庄子、府邸，不是"山门"。
   - name: 主家
     type: string
+    desc: 主家/宗主（大族才有）。
   - name: 派系
     type: string
+    desc: 内部分支，如"十三太保"、"大盾将/幡将/游击将"序列。
   - name: 盟友
     type: array[string]
+    desc: 盟友。只列原文明确的。
   - name: 首领
     type: array[string]
+    desc: 头目，如"洪晃"、"萧家筑基老祖"。
   - name: 最高战力
     type: string
+    desc: '本作上限极低：多填"筑基"或"筑基初期"，少数为"练气后期"。⚠无元婴及以上。'
   - name: 存续
     type: string
+    desc: 存续状态，如"已灭"（萧家）、"现役"。
   - name: 服饰
     type: string
+    desc: 外形/标识。本作几乎无描述，多留空。
   - name: 配图
     type: string
   - name: caption
@@ -49,6 +64,7 @@ fields:
     desc: 本 wiki 扩展，掌门路 Data 页无此字段。
   - name: 备注
     type: string
-    desc: 本 wiki 扩展。
+    desc: 本 wiki 扩展。口径说明写这里。
 
+# 空字段是常态：本作势力记载极为简略，多数只有"名称+首领+最高战力"三项有据。
 # 条目页引用：{{#invoke:信息框|item|势力|{{PAGENAME}}}}
