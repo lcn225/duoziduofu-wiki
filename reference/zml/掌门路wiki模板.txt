@@ -1,0 +1,66 @@
+==掌门路特制模板/模块==
+* [[模板:Ref]]：引用书中<code>某一章</code>用<code><nowiki>{{Ref|c|123}}</nowiki></code> 或<code>某一卷</code>用<code><nowiki>{{Ref|v|3}}</nowiki></code>
+* [[模板:Ref]]：显示<code>{{Ref|cc|123}}</code>用<code><nowiki>{{Ref|cc|123}}</nowiki></code> 或<code>{{Ref|vv|3}}</code>用<code><nowiki>{{Ref|vv|3}}</nowiki></code>
+* [[模板:Year]]：词条中标注{{Year|18|n}}用<code><nowiki>{{Year|18|n}}</nowiki></code> 或{{Year|46|q}}用<code><nowiki>{{Year|46|q}}</nowiki></code>
+* [[模板:Year]]：[[掌门路大事年表]]中标注<code>南迁22年／齐休51岁</code>用<code><nowiki>{{Year|22|na}}</nowiki></code>或<code><nowiki>{{Year|51|qa}}</nowiki></code>
+* [[模块:信息框]]：插入<code>人物信息框</code>用<code><nowiki>{{#invoke:信息框|item|人物|{{PAGENAME}}}}</nowiki></code>，或<code>势力/灵地/功法/法器</code>信息框
+* [[模块:列表]]：插入<code>按阶分类的法阵名称列表</code>用<code><nowiki>{{#invoke:列表|load|法阵|名称|阶}}</nowiki></code>，或<code>按种类分类的法器名称列表</code>用<code><nowiki>{{#invoke:列表|load|法器|名称|种类}}</nowiki></code>
+* [[模块:数据表]]：插入<code>灵植数据表</code>用<code><nowiki>{{#invoke:数据表|wikitable|灵植|名称|种类|品阶|相关|介绍}}</nowiki></code>，或<code>法阵数据表</code>用<code><nowiki>{{#invoke:数据表|table|法阵|名称|品阶|link=名称}}</nowiki></code>
+* [[模块:搜索器]]：用法参见[[搜索器/人物]]或[[搜索器/物事]]
+
+== 强烈推荐（练气难度) ==
+{{分栏|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:黑幕 黑幕]<code><nowiki>{{黑幕|我真特么机智}}</nowiki></code>{{黑幕|我真特么机智}}
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:首行缩进 首行缩进] 用于添加首行缩进样式。
+* [https://templatemanager.huijiwiki.com/wiki/模板:分栏 模板:分栏]<code><nowiki>{{分栏|<内容1>|<内容2>}}</nowiki></code>
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:表格数据筛器 表格数据筛器] 为表格列增加筛选功能。
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:首字下沉 首字下沉]<code><nowiki>{{首字下沉|<需要首字下沉的段落>}}</nowiki></code>
+|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:CSS%E5%9B%BE%E6%A0%87%E5%BA%93 CSS图标库]
+** [https://zml.huijiwiki.com/wiki/模板:Fa/doc Fa图标]
+** [https://zml.huijiwiki.com/wiki/模板:Im/doc Im图标]
+** [https://zml.huijiwiki.com/wiki/模板:Gi/doc Gi图标]
+}}
+== 强烈推荐（筑基难度) ==
+{{分栏|
+* [https://templatemanager.huijiwiki.com/wiki/模板:Navbox 模板:Navbox]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:时间轴 时间轴]
+|
+* [https://templatemanager.huijiwiki.com/wiki/%E6%A8%A1%E6%9D%BF:Chart Chart] 画擂台赛赛程图
+}}
+== 强烈推荐（金丹难度) ==
+{{分栏|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:ECharts_(5.0.1) ECharts(5.0.1)] 各种互动图
+|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:Ihover.css 悬浮样式库]
+** 使用实例见[[地图集]]，[[Html:地图集]]
+** 灰机使用的MW早期html parser不允许在<nowiki><div></nowiki>tag外使用<a>tag，切勿直接抄iHover作业。
+}}
+
+== 已装，待研究 ==
+{{分栏
+|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:灰机新手包 灰机新手包]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:%E7%81%B0%E6%9C%BA%E5%9F%BA%E7%A1%80%E5%8C%85 灰机基础包]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:实用组件集 实用组件集]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:简易自定义过滤器 简易自定义过滤器]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:SMongo SMongo]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:GlobalSearch 快速检索器]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:鼠标提示框 鼠标提示框]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:%E9%9A%8F%E6%9C%BA%E8%83%8C%E6%99%AF%E5%9B%BE%E7%89%87 随机背景图片]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:CountDown 倒计时零件]
+|
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:Tabber Tabber] 生成翻页类或是过滤器形式内容
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:Vue Vue]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:%E4%BA%92%E5%8A%A8%E5%9C%B0%E5%9B%BE 互动地图]
+** [https://zml.huijiwiki.com/wiki/模板:ImageSlicer/doc 独立的切图工具]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:%E5%AF%B9%E9%98%B5%E5%9B%BE 对阵图]
+** [https://zml.huijiwiki.com/wiki/模板:MatchMap32/doc 32强赛]
+** [https://zml.huijiwiki.com/wiki/模板:MatchMap16/doc 16强赛]
+** [https://zml.huijiwiki.com/wiki/模板:MatchMap16Reverse/doc 反向16强赛]
+* [https://templatemanager.huijiwiki.com/wiki/Manifest:Lustache库 Lustache库]
+}}
+
+== 有毒，毋用 ==
+* <s>[https://zml.huijiwiki.com/wiki/模板:Columns 模板:Columns]</s> 在手机上内容无法显示
+[[Category:维基管理]]

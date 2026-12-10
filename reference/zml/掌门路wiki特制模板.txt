@@ -1,0 +1,226 @@
+==掌门路特制模板==
+{| class="wikitable"
+!模板!!功能
+|-
+|[[模板:Ref]]||引用某章或某卷，或就地直接显示章／卷名
+|-
+|[[模板:法阵列表]]||插入“法阵 (列表)”到你的页面里
+|-
+|[[模板:法器信息框]]||插入“法器信息框”到你的页面里
+|-
+|[[模板:门派信息框]]||插入“门派信息框”到你的页面里
+|-
+|[[模板:人物信息框]]||插入“人物信息框”到你的页面里
+|-
+|[[模板:战争信息框]]||插入“战争信息框”到你的页面里
+|}
+
+==更多模板及扩充功能==
+{| class="wikitable"
+!功能!!代码!!效果
+|-
+|标签效果
+|<code><nowiki><div class="label bg-primary">主要风格标签</div></nowiki></code><br>
+<code><nowiki><div class="label bg-warning">警告风格标签</div></nowiki></code><br>
+<code><nowiki><div class="label bg-success">成功风格标签</div></nowiki></code><br>
+<code><nowiki><div class="label bg-danger">危险风格标签</div></nowiki></code><br>
+<code><nowiki><div class="label bg-info">信息风格标签</div></nowiki></code>
+|<div class="label bg-primary">主要风格标签</div>
+ <div class="label bg-warning">警告风格标签</div>
+ <div class="label bg-success">成功风格标签</div>
+ <div class="label bg-danger">危险风格标签</div>
+ <div class="label bg-info">信息风格标签</div>
+|-
+|来源请求||我没理由：<code><nowiki>{{来源请求}}</nowiki></code><br>我有理由：<code><nowiki>{{来源请求|人品一流齐可休}}</nowiki></code>||我没理由：{{来源请求}}<br>我有理由：{{来源请求|人品一流齐可休}}
+|-
+|[https://templates.fandom.com/wiki/Template:Nowrap 不回行]||<code><nowiki>{{nowrap|再长也不回行。有空 格也不回。}}</nowiki></code>||{{nowrap|再长也不回行。有空 格也不回。}}
+|-
+|[https://community.fandom.com/zh/wiki/Help:%E8%A9%A9%E6%AD%8C?variant=zh-cn 诗歌扩展]||<syntaxhighlight lang="xml"><poem>保留空行，开头为空格的缩进，等等。
+
+
+    不需要在每一行结尾时使用<br>或开头时使用:。</poem></syntaxhighlight>||<poem>保留空行，开头为空格的缩进，等等。
+
+    不需要在每一行结尾时使用<nowiki><br></nowiki>或开头时使用''':'''。</poem>
+|-
+|[https://community.fandom.com/zh/wiki/Help:%E6%91%BA%E7%96%8A?variant=zh-cn 折叠]<br />预设展开||<syntaxhighlight lang="xml">
+<div class="mw-collapsible">
+不可折叠部分
+<div class="mw-collapsible-content">
+可折叠部分
+</div></div></syntaxhighlight>||<div class="mw-collapsible">不可折叠部分<div class="mw-collapsible-content">可折叠部分</div></div>
+|-
+|[https://community.fandom.com/zh/wiki/Help:%E6%91%BA%E7%96%8A?variant=zh-cn 折叠]<br />预设折叠||<syntaxhighlight lang="xml">
+<div class="mw-collapsible mw-collapsed">
+不可折叠部分
+<div class="mw-collapsible-content">
+可折叠部分
+</div></div></syntaxhighlight>||<div class="mw-collapsible mw-collapsed">不可折叠部分<div class="mw-collapsible-content">可折叠部分</div></div>
+|}
+
+===添加浮动提示===
+{| class="wikitable"
+!代码!!效果
+|-
+|<syntaxhighlight lang="xml">
+<div style="display:inline-block" class="huiji-tt">
+[[如意三花棒]]
+<div class="huiji-tt-preload huiji-tt-style">
+品阶 = 三阶中品<br/>
+属性 =【如意】【极沉重】【极坚固】【镇邪】【威压】【克土】<br/>
+自带技能 =【召唤双猿】【天地三花】
+</div></div>
+</syntaxhighlight>
+|<div style="display:inline-block" class="huiji-tt">
+[[如意三花棒]]
+<div class="huiji-tt-preload huiji-tt-style">
+品阶 = 三阶中品<br/>
+属性 =【如意】【极沉重】【极坚固】【镇邪】【威压】【克土】<br/>
+自带技能 =【召唤双猿】【天地三花】
+</div></div>
+|-
+|<syntaxhighlight lang="xml">
+<div style="display:inline-block" class="advanced-tooltip">
+[[如意三花棒]]
+<div class="tooltip-contents">{{法器
+  | title1 = 如意三花棒
+  | 品阶 = 三阶中品
+  | 属性 =【如意】【极沉重】【极坚固】【镇邪】【威压】【克土】
+  | 自带技能 = 【召唤双猿】【天地三花】
+}}
+</div></div>
+</syntaxhighlight>
+|<div style="display:inline-block" class="huiji-tt">
+[[如意三花棒]]
+<div class="huiji-tt-preload huiji-tt-style">{{法器
+  | title1 = 如意三花棒
+  | 品阶 = 三阶中品
+  | 属性 =【如意】【极沉重】【极坚固】【镇邪】【威压】【克土】
+  | 自带技能 = 【召唤双猿】【天地三花】
+}}
+</div></div>
+|}<br>
+
+== 颜色使用规范（待定） ==
+{| class="wikitable"
+!颜色
+!人物等级
+!物品等级
+|-
+|白色
+|练气
+|一阶
+|-
+|绿色
+|筑基
+|二阶
+|-
+|蓝色
+|金丹
+|三阶
+|-
+|紫色
+|元婴
+|四阶
+|-
+|橙色
+|化神
+|六阶及以上
+|}
+
+=== 方案一 ===
+{| class="wikitable"
+!
+!泛指
+!下品
+!中品1!!中品2!!中品3
+!上品
+!极品1!!极品2!!极品3!!极品4
+|-
+|一阶
+|<span style="color:black;">{{fa|circle}}</span>
+|<span style="color:black;">{{fa|chevron-circle-down}}</span>
+|<span style="color:black;">{{fa|chevron-circle-right}}</span>
+|<span style="color:black;">{{fa|minus-circle}}</span>
+|<span style="color:black;">{{fa|circle-o}}</span>
+|<span style="color:black;">{{fa|chevron-circle-up}}</span>
+|<span style="color:black;">{{fa|angle-double-up}}</span>
+|<span style="color:black;">{{fa|certificate}}</span>
+|<span style="color:black;">{{gi|asterisk}}</span>
+|<span style="color:black;">{{fa|plus-circle}}</span>
+|-style="color:green;"
+|二阶
+|<span style="color:green;">{{fa|circle}}</span>
+|<span style="color:green;">{{fa|chevron-circle-down}}</span>
+|<span style="color:green;">{{fa|chevron-circle-right}}</span>
+|<span style="color:green;">{{fa|minus-circle}}</span>
+|<span style="color:green;">{{fa|circle-o}}</span>
+|<span style="color:green;">{{fa|chevron-circle-up}}</span>
+|<span style="color:green;">{{fa|angle-double-up}}</span>
+|<span style="color:green;">{{fa|certificate}}</span>
+|<span style="color:green;">{{gi|asterisk}}</span>
+|<span style="color:green;">{{fa|plus-circle}}</span>
+|-style="color:blue;"
+|三阶
+|<span style="color:blue;">{{fa|circle}}</span>
+|<span style="color:blue;">{{fa|chevron-circle-down}}</span>
+|<span style="color:blue;">{{fa|chevron-circle-right}}</span>
+|<span style="color:blue;">{{fa|minus-circle}}</span>
+|<span style="color:blue;">{{fa|circle-o}}</span>
+|<span style="color:blue;">{{fa|chevron-circle-up}}</span>
+|<span style="color:blue;">{{fa|angle-double-up}}</span>
+|<span style="color:blue;">{{fa|certificate}}</span>
+|<span style="color:blue;">{{gi|asterisk}}</span>
+|<span style="color:blue;">{{fa|plus-circle}}</span>
+|-style="color:purple;"
+|四阶
+|<span style="color:purple;">{{fa|circle}}</span>
+|<span style="color:purple;">{{fa|chevron-circle-down}}</span>
+|<span style="color:purple;">{{fa|chevron-circle-right}}</span>
+|<span style="color:purple;">{{fa|minus-circle}}</span>
+|<span style="color:purple;">{{fa|circle-o}}</span>
+|<span style="color:purple;">{{fa|chevron-circle-up}}</span>
+|<span style="color:purple;">{{fa|angle-double-up}}</span>
+|<span style="color:purple;">{{fa|certificate}}</span>
+|<span style="color:purple;">{{gi|asterisk}}</span>
+|<span style="color:purple;">{{fa|plus-circle}}</span>
+|-style="color:orange;"
+|五阶
+|<span style="color:orange;">{{fa|circle}}</span>
+|<span style="color:orange;">{{fa|chevron-circle-down}}</span>
+|<span style="color:orange;">{{fa|chevron-circle-right}}</span>
+|<span style="color:orange;">{{fa|minus-circle}}</span>
+|<span style="color:orange;">{{fa|circle-o}}</span>
+|<span style="color:orange;">{{fa|chevron-circle-up}}</span>
+|<span style="color:orange;">{{fa|angle-double-up}}</span>
+|<span style="color:orange;">{{fa|certificate}}</span>
+|<span style="color:orange;">{{gi|asterisk}}</span>
+|<span style="color:orange;">{{fa|plus-circle}}</span>
+|}
+
+==本命与灵根编写规范==
+
+=== 规范 ===
+
+# 如有出现本命或灵根的数量，且本命/灵根全部列举了，编写为：X本命，yy，yy，yy
+# 如有出现本命或灵根的数量，但是没有全部列举，编写为：X本命，含yy
+# 如果没有出现本命或灵根数量，但是有出现本命之物或者灵根属性，则编写为：含yy
+
+=== 示例 ===
+
+* 多罗森：
+** 三本命：养心草、凝气草、回春草
+** 单灵根：木灵根
+
+* 明贞：
+** 三本命：含檀香针囊
+** 双灵根
+
+* 玉鹤：
+** 含九头玉种本命
+
+=== 注意事项 ===
+'''请勿根据本命推测灵根，记录的资料必须在书中有明确出处。'''
+
+例如明鹭，根据推测，几乎可以确定明鹭是某鹭鸟本命，单兽灵根。但书中并未明说，所以只能写单本命单灵根。
+
+[[Category:维基管理]]

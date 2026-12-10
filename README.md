@@ -15,6 +15,8 @@ schema/      字段规范（人物/势力/地理/设定），硬约束来源
 templates/   条目页 wikitext 骨架，段落顺序固定
 data/        Data 页 JSON（人物/势力/地理/设定），协作者产出增量 diff
 pages/       条目页 wikitext（人物/势力/地理/设定）
+modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
+reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参照，不参与部署）
 .claude/skills/wiki-compile/  编译 Skill：读增量→填字段→产出 diff
 .github/workflows/  PR merged 自动推送的 workflow
 ```
