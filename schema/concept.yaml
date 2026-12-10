@@ -1,0 +1,32 @@
+# 设定 schema —— 对应灰机 Data:设定/<名称>.json
+# 覆盖境界体系、功法、法宝品阶、大事年表等世界观条目。
+# 铁律：只收原文明确有据字段；出处只写章节，不写行号；未知留空，禁止臆造。
+
+entity: 设定
+naming:
+  file: "data/设定/<名称>.json"
+  page: "pages/设定/<名称>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+  - name: 类型
+    type: enum
+    options: [境界, 功法, 法宝, 符箓, 丹药, 阵法, 制度, 年表, 其他]
+  - name: 品阶
+    type: string
+    desc: 原文明确标注的品阶。原文未标品阶一律留空，不按计价单位推断。
+  - name: 描述
+    type: string
+    desc: 一句话定位。
+  - name: 效果
+    type: string
+  - name: 相关条目
+    type: array[string]
+    desc: 关联的人物/势力/地理名称，条目页据此互链。
+  - name: 出处章节
+    type: string
+  - name: 备注
+    type: string
+    desc: 口径争议、易错点（如符箓"二阶"是计价单位非品阶）在此标注。

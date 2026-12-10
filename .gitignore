@@ -1,0 +1,13 @@
+# 编译中间产物
+Temp/
+Temp/compile_output/
+
+# 敏感/无关内容天然不进本仓库，此处仅作防御性声明
+archive/
+*.xlsx
+孕期查询工具/
+
+# 编辑器与系统
+__pycache__/
+*.pyc
+.DS_Store

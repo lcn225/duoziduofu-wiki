@@ -1,0 +1,54 @@
+# 势力 schema —— 对应灰机 Data:势力/<名称>.json
+# 字段清单严格对齐掌门路 Excel 表头（zml_huiji_dataV7_势力.csv）。
+# 铁律：只收原文明确有据字段；出处只写章节，不写行号；未知留空，禁止臆造。
+
+entity: 势力
+naming:
+  file: "data/势力/<名称>.json"
+  page: "pages/势力/<名称>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+  - name: 范畴
+    type: string
+    desc: 掌门路统一填"势力"。
+  - name: 大类
+    type: string
+    desc: 如"超级宗门"，按原文实际分类。
+  - name: 体系
+    type: string
+    desc: 如"儒家唯心""外道"。
+  - name: 地域
+    type: string
+  - name: 山门
+    type: string
+  - name: 主家
+    type: string
+  - name: 派系
+    type: string
+  - name: 盟友
+    type: array[string]
+  - name: 首领
+    type: array[string]
+  - name: 最高战力
+    type: string
+  - name: 存续
+    type: string
+  - name: 服饰
+    type: string
+  - name: 配图
+    type: string
+  - name: caption
+    type: string
+  - name: 介绍
+    type: string
+  - name: 登场章节
+    type: string
+    desc: 本 wiki 扩展，掌门路 Data 页无此字段。
+  - name: 备注
+    type: string
+    desc: 本 wiki 扩展。
+
+# 条目页引用：{{#invoke:信息框|item|势力|{{PAGENAME}}}}

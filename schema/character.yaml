@@ -1,0 +1,104 @@
+# 人物 schema —— 对应灰机 Data:人物/<姓名>.json
+# 字段清单严格对齐掌门路 wiki Excel 原始表头（zml_huiji_dataV7_人物.csv），
+# 保证与掌门路 模块:信息框 的字段名兼容；仙侠专属另加"境界轨迹"。
+# 铁律：只收原文明确有据的字段；出处只写章节（如"第4章"），不写行号。
+# 未知字段留空字符串或省略，禁止臆造。
+
+entity: 人物
+naming:
+  file: "data/人物/<姓名>.json"
+  page: "pages/人物/<姓名>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+    desc: 本名；别号放"称号"字段。
+  - name: 范畴
+    type: string
+    desc: 掌门路统一填"人物"。
+  - name: 来源地
+    type: string
+    desc: 出生地或原籍，写到地名。
+  - name: 生
+    type: string
+    desc: 出生年；掌门路 CSV 为独立列，纪年对齐 {{Year}} 规范。
+  - name: 卒
+    type: string
+    desc: 卒年；在世留空。
+  - name: 出场年龄
+    type: integer
+    desc: 首次出场时的年龄。年龄口径=出场时点；推算值需在备注注明。
+  - name: 门派
+    type: string
+    desc: 所属门派/势力。
+  - name: 派系
+    type: string
+    desc: 门派内派系。
+  - name: 职位
+    type: string
+    desc: 当前职司。
+  - name: 称号
+    type: array[string]
+    desc: 别号、尊称、绰号。
+  - name: 本命
+    type: string
+    desc: 本命物/本命法宝。
+  - name: 灵根
+    type: string
+    desc: 灵根资质，如"四灵根"。
+  - name: 境界
+    type: string
+    desc: 当前境界。历史变化放"境界轨迹"，不覆盖此处。
+  - name: 境界轨迹
+    type: array[object]
+    desc: 仙侠专属。每次突破/跌落/异变一条，是协作者从新章节最该抓的增量。
+    item_fields:
+      - {name: 章节, type: string, desc: '出处章节，如"第142章"'}
+      - {name: 境界, type: string, desc: 该时点境界}
+      - {name: 事件, type: string, desc: 突破/跌落/身死等触发事件，一句话}
+  - name: 功法
+    type: array[string]
+    desc: 主修功法，带品阶（原文有据才写）。
+  - name: 同参
+    type: array[string]
+    desc: 同门/同修。
+  - name: 法宝
+    type: array[string]
+    desc: 法宝名，带品阶（原文有据才写）。
+  - name: 丹论
+    type: string
+    desc: 丹药/论道相关专长或成就。
+  - name: 先辈
+    type: array[string]
+    desc: 师尊、父辈等。
+  - name: 配偶
+    type: array[string]
+    desc: 配偶/妻妾。
+  - name: 后辈
+    type: array[string]
+    desc: 子女、弟子。
+  - name: 好友
+    type: array[string]
+    desc: 友好关系。
+  - name: 仇敌
+    type: array[string]
+    desc: 敌对关系。
+  - name: 配图
+    type: string
+    desc: 图片文件名。
+  - name: caption
+    type: string
+    desc: 图片说明/版权标注。
+  - name: 登场章节
+    type: string
+    desc: 首次出场的章节。掌门路 Data 页无此字段，为本 wiki 扩展。
+  - name: 备注
+    type: string
+    desc: 口径说明、推算依据、争议标注。出处写章节。掌门路 Data 页无此字段，为本 wiki 扩展。
+
+# 对应条目页引用方式（掌门路范式，Data 自动驱动 infobox，条目页不手填字段）：
+#   {{#invoke:信息框|item|人物|{{PAGENAME}}}}
+# 修行履历表（条目页"修行与功法"段）：
+#   {| class="wikitable" |+修行履历 !年龄 !境界 !对应章节 ... {{Ref|cc|章号}} |}
+# 出处引用：{{Ref|c|章号}}（章）/ {{Ref|v|卷号}}（卷）。

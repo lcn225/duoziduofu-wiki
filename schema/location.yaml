@@ -1,0 +1,55 @@
+# 地理 schema —— 对应灰机 Data:地理/<名称>.json
+# 字段参照掌门路 Excel 灵地表（zml_huiji_dataV7_灵地.csv），适配多子多福的乡镇村落。
+# 掌门路把灵地归入"物事/灵地"；本 wiki 单列"地理"命名空间，字段保持兼容。
+# 铁律：只收原文明确有据字段；出处只写章节，不写行号；未知留空，禁止臆造。
+
+entity: 地理
+naming:
+  file: "data/地理/<名称>.json"
+  page: "pages/地理/<名称>.wiki"
+
+fields:
+  - name: 名称
+    type: string
+    required: true
+  - name: 范畴
+    type: string
+    desc: 掌门路灵地填"物事"；本 wiki 可填"地理"，需与线上模板约定。
+  - name: 大类
+    type: string
+    desc: 掌门路填"灵地"，可细分城市/乡镇/村落/秘境/灵脉。
+  - name: 种类
+    type: string
+  - name: 阶
+    type: string
+    desc: 原文明确标注才填。
+  - name: 品
+    type: string
+    desc: 原文明确标注才填。
+  - name: 地域
+    type: string
+    desc: 所属上级地理单元（对应掌门路"地域"）。
+  - name: 势力
+    type: string
+    desc: 控制势力/乡侯（对应掌门路"势力"）。
+  - name: 旧名
+    type: string
+  - name: 属性
+    type: string
+  - name: 人口
+    type: string
+    desc: 本 wiki 扩展；原文明确给出才填，注明出处章节。
+  - name: 配图
+    type: string
+  - name: caption
+    type: string
+  - name: 介绍
+    type: string
+  - name: 登场章节
+    type: string
+    desc: 本 wiki 扩展。
+  - name: 备注
+    type: string
+    desc: 本 wiki 扩展。
+
+# 条目页引用：{{#invoke:信息框|item|灵地|{{PAGENAME}}}}（若沿用掌门路模块）
