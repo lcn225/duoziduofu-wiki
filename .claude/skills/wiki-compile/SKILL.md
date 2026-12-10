@@ -78,14 +78,18 @@ PR 描述里写明改了哪些条目、依据哪些章节。不直接推送灰�
 ## 模块体系调用速查（源码见 `modules/`，部署见 `modules/DEPLOY.md`）
 - 信息框：`{{#invoke:信息框|item|人物|{{PAGENAME}}}}`（势力/灵地/功法/法器同理）
   - 底层读 `Data:<类型>/<名称>.json`，拼成 `{{人物信息框|...}}` 等模板
-- 出处：`{{Ref|c|123}}`（第123章）/ `{{Ref|cc|123}}`（显示式）/ `{{Ref|v|3}}`（卷）
+- 出处：`{{Ref|c|123}}`（第123章）/ `{{Ref|cc|123}}`（显示章名）/ `{{Ref|v|3}}`（卷）/ `{{Ref|vv|3}}`（显示卷名）
   - 底层 `Module:Ref` 查 `Module:Ref/data` 得章名；多子多福 149 章映射已生成在 `modules/Ref_data.lua`
-- 纪年：`{{Year|18|n}}`
-- 数据表：`{{#invoke:数据表|table|功法|名称|阶|品|介绍}}`
-- 列表：`{{#invoke:列表|load|法阵|名称|阶}}`
+- 纪年：`{{Year|18|n}}` ⚠**本作慎用**——它链向「大事年表」锚点，本作尚无年表，一用即断链
+- 数据表（两种形态，按需要选）：
+  - `{{#invoke:数据表|table|法器|名称|阶|介绍}}` —— 简洁表
+  - `{{#invoke:数据表|wikitable|法器|名称|种类|阶|介绍}}` —— 带样式的 wikitable
+  - 支持 `link=名称` 让某列变内部链接
+- 列表：`{{#invoke:列表|load|法器|名称|种类}}` —— 按某字段分类出名称列表（⚠**缺源码**，见下）
 - 图表：Chart / ECharts 模板（关系图用，不手画）
 - Data 页命名：`Data:人物/姓名.json`，id 列决定文件名（如"人物/安红儿"）。
-- 已知依赖缺口：信息框模板（人物/势力/灵地/功法/法器信息框）、Template:Fa、Module:Arguments 需从掌门路补齐，见 DEPLOY.md。
+- **已知依赖缺口**：5 个信息框模板、`Template:Fa`、`Module:Arguments`、**`Module:列表`**，见 DEPLOY.md。
+  其中 Manifest 形式的模板可直接从灰机模板库（`templatemanager.huijiwiki.com`）一键安装，不必手抄源码。
 
 ## 已知易错点（来自考据）
 - 谢乡是"道谢"误读，非乡名。

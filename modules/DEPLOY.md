@@ -13,6 +13,12 @@
 | Module:搜索器 | 搜索器.lua | ✅ 原样 |
 | Module:Ref | Ref.lua | ✅ 原样 |
 | Module:Ref/data | Ref_data.lua | ✅ 从原文 149 章生成 |
+| Module:列表 | — | ❌ **缺源码**，需从掌门路导出（见下） |
+
+> **2026-12-10 补充**：掌门路的「扩展经解」页（`掌门路维基秘传/扩展经解`）列出了全部自制模块，
+> 其中还有一个 **`Module:列表`** 我们没有——用法 `{{#invoke:列表|load|法阵|名称|阶}}`、
+> `{{#invoke:列表|load|法器|名称|种类}}`，按某字段分类出名称列表。
+> 这个模块在多子多福很有用（比如"按种类列出全部法器"），但源码需另取。
 
 ## 二、依赖缺口（需补，否则渲染不出来）
 
@@ -27,17 +33,33 @@
 - Template:法器信息框
 
 ### 2. 其他模板
-- `Template:Ref` —— 封装 `{{#invoke:Ref|c|...}}`
-- `Template:Fa` —— 图标，`Module:数据函数` 里用了 `{{fa|angle-double-right}}`
-- `Template:Year` —— 纪年（掌门路 `{{Year|18|n}}`）
+- `Template:Ref` —— 封装 `{{#invoke:Ref|c|...}}`。掌门路支持四种：`c`/`cc`（章号/章名）、`v`/`vv`（卷号/卷名）。
+- `Template:Fa` / `Im` / `Gi` —— 图标（取自灰机「CSS图标库」）。`Module:数据函数` 里用了 `{{fa|angle-double-right}}`。
+- `Template:Year` —— 纪年。⚠**本作慎用**：掌门路 `{{Year|18|n}}` 会链到「掌门路大事年表」的锚点 `#n18`，
+  而多子多福**尚无大事年表**（且原文纪年极不明确）。要用必须先自建年表页，否则一用就是断链。
 
 ### 3. 模块依赖
 - `Module:Arguments` —— `Module:搜索器` 第 1 行 `require('module:Arguments')`。
   MediaWiki 标准模块，通常灰机已有；没有就移植。
+- `Module:列表` —— 见上，源码待补。
 
 ### 4. 平台能力
 - `mw.huiji.db` —— 灰机自带的 Data 数据库扩展，读取 `Data:` 命名空间。
   不需部署，但要确认多子多福站点已启用 Data 命名空间。
+
+### 5. 灰机模板库（省力路径，别手抄源码）
+掌门路「扩展经解」里大量模板链接指向 `templatemanager.huijiwiki.com/wiki/Manifest:xxx`——
+那是灰机的**模板库**，支持一键安装到本站。凡是 Manifest 形式的，**不要从掌门路逐字复制源码**，
+直接在多子多福站用模板库安装即可，省事且能拿到后续更新。
+
+可用的（按掌门路推荐档位）：
+- 练气：黑幕、首行缩进、分栏、首字下沉、表格数据筛器、CSS图标库（Fa/Im/Gi）
+- 筑基：Navbox、时间轴、Chart（画关系/赛程图）
+- 金丹：ECharts 5.0.1（互动图）、悬浮样式库（ihover）
+- 已装待研究：灰机新手包/基础包/实用组件集、SMongo、GlobalSearch、鼠标提示框、Tabber、Vue、互动地图、对阵图
+- **有毒毋用**：`Template:Columns` —— 手机上内容无法显示
+
+⚠ 灰机旧版 HTML parser 不允许在 `<div>` 外使用 `<a>` 标签，切勿直接照抄 ihover 的用法。
 
 ## 三、部署顺序
 
@@ -45,7 +67,7 @@
 2. 传 5 个信息框模板（从掌门路复制）
 3. 传 `Module:数据函数`（其余模块依赖它，必须最先）
 4. 传 `Module:Ref` + `Module:Ref/data`
-5. 传 `Module:信息框`、`Module:数据表`、`Module:搜索器`
+5. 传 `Module:信息框`、`Module:数据表`、`Module:搜索器`、`Module:列表`（源码待补）
 6. 建一个测试 Data 页 `Data:人物/测试.json`，在沙盒调用
    `{{#invoke:信息框|item|人物|测试}}` 验证渲染
 
