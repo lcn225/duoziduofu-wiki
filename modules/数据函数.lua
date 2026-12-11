@@ -109,6 +109,15 @@ function p.getArrayData(t, k, v, byInfobox, aCat) -- t = AT_STR|AT_LINK|AT_CAT|A
 			if val ~= "" then
 				if mw.ustring.sub(val, 1, 1) == "_" then
 					ret = ret .. mw.ustring.sub(val, 2)
+				elseif mw.ustring.sub(val, 1, 1) == "@" then
+					-- 【多子多福适配】@分类名|显示文本：链接到分类页，但不把本页归入该分类。
+					-- 用于"派系"这类只有分类、没有独立条目页的值（如十三太保 → 分类:十三太保人物）。
+					local rest = mw.ustring.sub(val, 2)
+					local cat, text = mw.ustring.match(rest, "^(.-)|(.*)$")
+					if not cat then
+						cat, text = rest, rest
+					end
+					ret = ret .. "[[:Category:" .. cat .. "|" .. text .. "]]"
 				elseif t == AT_CAT or (k == "本命" and mw.ustring.sub(val, -2) == "本命") then
 					ret = ret .. "[[:Category:" .. val .. "|" .. val .. "]]"
 					if aCat then

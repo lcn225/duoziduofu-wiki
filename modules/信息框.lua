@@ -1,8 +1,8 @@
 -- 调用范例:
---  {{#invoke:信息框|item|人物|齐休}}
---  {{#invoke:信息框|item|势力|楚秦门}}
---  {{#invoke:信息框|item|灵地|南楚城}}
---  {{#invoke:信息框|item|法器|如意三花棒}}
+--  {{#invoke:信息框|item|人物|桂冈}}
+--  {{#invoke:信息框|item|势力|飞鹰门}}
+--  {{#invoke:信息框|item|灵地|萧家山门}}
+--  {{#invoke:信息框|item|法器|饕餮纹风磨铜镶青金石玉盾}}
 local p = {}
 local libs = require('Module:数据函数')
  
@@ -15,6 +15,7 @@ local INFOBOX = {
 		["来源地"] = "addLink",
 		["生卒年"] = "addBirthDie",
 		["出场年龄"] = "addAge",
+		["登场章节"] = "addStr",
 		["门派"] = 2,
 		["派系"] = 2,
 		["职位"] = 1,
@@ -22,9 +23,10 @@ local INFOBOX = {
 		["本命"] = 2,
 		["灵根"] = 3,
 		["境界"] = "addCategory",
+		["炼体"] = "addStr",
 		["功法"] = 2,
 		["同参"] = 2,
-		["法宝"] = 2,
+		["法器"] = 2,
 		["丹论"] = "addStr",
 		["先辈"] = 2,
 		["配偶"] = 2,

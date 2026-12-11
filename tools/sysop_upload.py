@@ -49,7 +49,9 @@ PAGES = [
     ("templates/模板_首页分类框.wiki",    "Template:首页分类框", "templates"),
     ("forms/表单_首页.wiki",              "Form:首页",          "forms"),
     ("../Data/人物/张谈.json",            "Data:人物/张谈.json", "data"),
+    ("../Data/人物/桂冈.json",            "Data:人物/桂冈.json", "data"),
     ("../pages/张谈.wiki",                "张谈",              "pages"),
+    ("../pages/桂冈.wiki",                "桂冈",              "pages"),
     ("pages/首页.wiki",                   "首页",              "pages"),
 ]
 
