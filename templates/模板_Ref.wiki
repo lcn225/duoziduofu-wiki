@@ -1,0 +1,28 @@
+<includeonly><!--
+-->{{#ifeq:{{lc:{{{1}}}}}|cc|{{#invoke:Ref|c|{{{2|}}}}}|<!--
+-->{{#ifeq:{{lc:{{{1}}}}}|vv|{{#invoke:Ref|v|{{{2|}}}}}|<!--
+  -->{{#tag:ref<!--
+    -->|{{#invoke:Ref|{{lc:{{{1}}}}}|{{{2|}}}}}<!--
+    -->|name={{lc:{{{1}}}}}{{{2|}}}<!--
+  -->}}<!--
+-->}}<!--
+-->}}</includeonly><noinclude>
+{{Mbox
+| border=info
+| type=help
+| text = 本作出处只到章节，不记行号。调用程序位于[[模块:Ref]]，章名数据来自[[模块:Ref/data]]（新章需及时补入）。
+}}
+== 用法 ==
+{| class="wikitable"
+! 代码 !! 效果
+|-
+| <code><nowiki>{{Ref|c|4}}</nowiki></code> || 脚注：第4章 不可替代性
+|-
+| <code><nowiki>{{Ref|c|131}}</nowiki></code> || 脚注：第131章 张谈往事
+|-
+| <code><nowiki>{{Ref|cc|4}}</nowiki></code> || 正文直显：第4章 不可替代性
+|-
+| <code><nowiki>{{Ref|v|1}}</nowiki></code> || 脚注：第1卷
+|}
+页面末尾放 <code><nowiki>{{reflist}}</nowiki></code> 汇总脚注。章号取自[[模块:Ref/data]]；若某章未录入，会显示「第N章」但无章名。
+</noinclude>

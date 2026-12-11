@@ -39,19 +39,19 @@ PAGES = [
     ("modules/数据表.lua",               "Module:数据表",     "modules"),
     ("modules/搜索器.lua",               "Module:搜索器",     "modules"),
     ("modules/列表.lua",                 "Module:列表",       "modules"),
-    ("../templates/模板_人物信息框.wiki", "Template:人物信息框", "templates"),
-    ("../templates/模板_势力信息框.wiki", "Template:势力信息框", "templates"),
-    ("../templates/模板_Ref.wiki",        "Template:Ref",      "templates"),
-    # 人物条目页的新建预加载骨架；源在 wiki 仓库内（其他模板源在工作区根目录）
+    ("templates/模板_人物信息框.wiki",     "Template:人物信息框", "templates"),
+    ("templates/模板_势力信息框.wiki",     "Template:势力信息框", "templates"),
+    ("templates/模板_Ref.wiki",           "Template:Ref",      "templates"),
+    # 人物条目页的新建预加载骨架
     ("templates/模板_人物页面_preload.wiki", "Template:人物页面/preload", "templates"),
-    # 首页表单编辑链路：页头模板 + 分类框 + 表单定义 + 首页本体（源均在 wiki 仓库内）
+    # 首页表单编辑链路：页头模板 + 分类框 + 表单定义 + 首页本体
     ("templates/模板_首页页头.wiki",      "Template:首页页头",  "templates"),
     ("templates/模板_首页分类框.wiki",    "Template:首页分类框", "templates"),
     ("forms/表单_首页.wiki",              "Form:首页",          "forms"),
-    ("../Data/人物/张谈.json",            "Data:人物/张谈.json", "data"),
-    ("../Data/人物/桂冈.json",            "Data:人物/桂冈.json", "data"),
-    ("../pages/张谈.wiki",                "张谈",              "pages"),
-    ("../pages/桂冈.wiki",                "桂冈",              "pages"),
+    ("data/人物/张谈.json",               "Data:人物/张谈.json", "data"),
+    ("data/人物/桂冈.json",               "Data:人物/桂冈.json", "data"),
+    ("pages/人物/张谈.wiki",              "张谈",              "pages"),
+    ("pages/人物/桂冈.wiki",              "桂冈",              "pages"),
     ("pages/首页.wiki",                   "首页",              "pages"),
 ]
 
