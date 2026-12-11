@@ -1,0 +1,1 @@
+<includeonly><div class="lighten row" style="padding:2em;">{{{站点描述|{{SITEDESCRIPTION}}}}}<br/>{{站点数据}}</div>__NOTITLE__ __NOCOMMENT__ __NOREC__ __NOTOC__</includeonly><noinclude>本站首页的页头区块，由[[表单:首页]]的"站点描述"字段驱动。留空时显示灰机默认站点描述。</noinclude>

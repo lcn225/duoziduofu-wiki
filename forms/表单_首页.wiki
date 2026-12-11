@@ -1,0 +1,12 @@
+<noinclude>本站首页的图形编辑表单。在首页点"用表单编辑"即可打开；也可访问 [[Special:FormEdit/首页|此链接]] 直接进入。</noinclude><includeonly>
+{{{for template|首页页头}}}
+== 页头 ==
+站点描述（支持 wikitext；简介、置顶、建设计划都写在这里）：<br/>
+{{{field|站点描述|input type=textarea|editor=wikieditor|rows=10}}}
+{{{end template}}}
+== 其余内容（分类导航等，一般不需改动） ==
+{{{standard input|free text|rows=6}}}
+{{{standard input|summary}}}
+{{{standard input|minor edit}}} {{{standard input|watch}}}
+{{{standard input|save}}} {{{standard input|preview}}} {{{standard input|changes}}} {{{standard input|cancel}}}
+</includeonly>

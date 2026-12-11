@@ -1,0 +1,5 @@
+<includeonly><!--
+--><div class="bg-primary" style="margin:4px;height:40px;width:100px;display:inline-block;"><!--
+  --><div class="quiet" style="height:40px;width:100px; display: table-cell; vertical-align: middle;text-align:center;">[[{{{link|}}}|{{{text|{{{link|}}}}}}]]</div><!--
+--></div></includeonly><noinclude>{{首页分类框|link=:分类:人物|text=人物介绍}}
+{{首页分类框|link=丹药}}</noinclude>

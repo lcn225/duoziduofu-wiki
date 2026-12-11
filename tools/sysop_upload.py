@@ -44,8 +44,13 @@ PAGES = [
     ("../templates/模板_Ref.wiki",        "Template:Ref",      "templates"),
     # 人物条目页的新建预加载骨架；源在 wiki 仓库内（其他模板源在工作区根目录）
     ("templates/模板_人物页面_preload.wiki", "Template:人物页面/preload", "templates"),
+    # 首页表单编辑链路：页头模板 + 分类框 + 表单定义 + 首页本体（源均在 wiki 仓库内）
+    ("templates/模板_首页页头.wiki",      "Template:首页页头",  "templates"),
+    ("templates/模板_首页分类框.wiki",    "Template:首页分类框", "templates"),
+    ("forms/表单_首页.wiki",              "Form:首页",          "forms"),
     ("../Data/人物/张谈.json",            "Data:人物/张谈.json", "data"),
     ("../pages/张谈.wiki",                "张谈",              "pages"),
+    ("pages/首页.wiki",                   "首页",              "pages"),
 ]
 
 
@@ -72,7 +77,7 @@ def api(opener, params, post=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="只检查文件，不联网")
-    ap.add_argument("--only", choices=["modules", "templates", "data", "pages"],
+    ap.add_argument("--only", choices=["modules", "templates", "forms", "data", "pages"],
                     help="只上传某一类")
     ap.add_argument("--cookie", help="完整 Cookie 请求头（分号多，PowerShell 下勿用，改用 --cookie-file）")
     ap.add_argument("--cookie-file", help="存有完整 Cookie 请求头的文本文件（推荐，避免 shell 分号截断）")
