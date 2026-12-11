@@ -1,6 +1,4 @@
-<div class="row" style="margin-top:1.5em;"><!--
---><div class="col-md-7 col-sm-12" style="margin-bottom:1.5em;"><!--
--->{{首页页头|站点描述='''多子多福：开创仙朝维基'''是一个由道友们共同维护的资料库，致力于解析小说《[https://book.qidian.com/info/ 多子多福：开创仙朝]》中的人物、势力、地理与修行设定。目前处于起步阶段，欢迎参与编辑。
+{{首页页头|站点描述='''多子多福：开创仙朝维基'''是一个由道友们共同维护的资料库，致力于解析小说《[https://book.qidian.com/info/ 多子多福：开创仙朝]》中的人物、势力、地理与修行设定。目前处于起步阶段，欢迎参与编辑。
 == 置顶 ==
 * [[张谈]]
 == 主线计划 ==
@@ -9,21 +7,8 @@
 == 支线计划 ==
 * 人物图像绘制
 * 势力与地理条目
+== 相关站点 ==
+* 本站与[https://zml.huijiwiki.com/ 修真门派掌门路]维基为兄弟站点，维护团队相同。
 }}
-</div><!--
---><div class="col-md-5 col-sm-12" style="margin-bottom:1.5em;"><!--
---><div class="lighten"><!--
---><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">站点导航</div><!--
---><div style="padding:1em;text-align:center;"><!--
--->{{首页分类框|link=:分类:人物|text=人物}}{{首页分类框|link=:分类:势力|text=势力}}{{首页分类框|link=:分类:地理|text=地理}}{{首页分类框|link=:分类:功法|text=功法}}{{首页分类框|link=:分类:法器|text=法器}}{{首页分类框|link=:分类:设定|text=设定}}{{首页分类框|link=:分类:事件|text=事件}}
-</div><!--
---></div><!--
---><div class="lighten" style="margin-top:1.5em;"><!--
---><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">最近更新</div><!--
---><div style="padding:1em;"><siteactivity style="log" limit="10" /></div><!--
---><div style="text-align:right;padding:0 1em 1em;"><small>[[Special:最近更改|查看全部 →]]</small></div><!--
---></div><!--
---></div><!--
---></div>
 
 {{#default_form:首页}}

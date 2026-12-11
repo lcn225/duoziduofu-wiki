@@ -1,1 +1,18 @@
-<includeonly><div class="lighten row" style="padding:2em;">{{{站点描述|{{SITEDESCRIPTION}}}}}<br/>{{站点数据}}</div>__NOTITLE__ __NOCOMMENT__ __NOREC__ __NOTOC__</includeonly><noinclude>本站首页的页头区块，由[[表单:首页]]的"站点描述"字段驱动。留空时显示灰机默认站点描述。</noinclude>
+<includeonly><div class="row" style="margin-top:1.5em;"><!--
+--><div class="col-md-7 col-sm-12" style="margin-bottom:1.5em;"><!--
+--><div class="lighten" style="padding:2em;">{{{站点描述|{{SITEDESCRIPTION}}}}}<br/>{{站点数据}}<div style="clear:both;"></div></div>
+</div><!--
+--><div class="col-md-5 col-sm-12" style="margin-bottom:1.5em;"><!--
+--><div class="lighten"><!--
+--><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">站点导航</div><!--
+--><div style="padding:1em;text-align:center;"><!--
+-->{{首页分类框|link=:分类:人物|text=人物}}{{首页分类框|link=:分类:势力|text=势力}}{{首页分类框|link=:分类:地理|text=地理}}{{首页分类框|link=:分类:功法|text=功法}}{{首页分类框|link=:分类:法器|text=法器}}{{首页分类框|link=:分类:设定|text=设定}}{{首页分类框|link=:分类:事件|text=事件}}
+</div><!--
+--></div><!--
+--><div class="lighten" style="margin-top:1.5em;"><!--
+--><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">最近更新</div><!--
+--><div style="padding:1em;"><siteactivity style="log" limit="10" /></div><!--
+--><div style="text-align:right;padding:0 1em 1em;"><small>[[Special:最近更改|查看全部 →]]</small></div><!--
+--></div><!--
+--></div><!--
+--></div>__NOTITLE__ __NOCOMMENT__ __NOREC__ __NOTOC__</includeonly><noinclude>本站首页整页布局，由[[表单:首页]]的"站点描述"字段驱动左列内容。因表单保存会把本模板调用移到页首，两列结构必须写在模板内部而非首页正文。使用前请先安装[[模板:首页分类框]]。</noinclude>
