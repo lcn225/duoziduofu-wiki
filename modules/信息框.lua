@@ -121,7 +121,7 @@ local function convertToAge(v)
 		return ""
 	end
  
-	return (mw.ustring.find(v, "南迁") or mw.ustring.find(v, "{{")) and v or "[[齐休]]" .. v .. "岁"
+	return (mw.ustring.find(v, "南迁") or mw.ustring.find(v, "{{")) and v or v .. "岁"
 end
  
 local function addBirthDie(from, to)

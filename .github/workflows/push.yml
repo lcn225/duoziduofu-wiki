@@ -22,6 +22,6 @@ jobs:
           HUIJI_PASSWORD_BOT: ${{ secrets.HUIJI_PASSWORD_BOT }}
         run: |
           huiji-updater push \
-            --site <SITE_KEY> \
+            --site duoziduofu \
             --all \
             --message "PR #${{ github.event.pull_request.number }} merged"
