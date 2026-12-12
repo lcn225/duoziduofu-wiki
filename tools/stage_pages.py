@@ -154,6 +154,11 @@ def collect():
             rel = os.path.relpath(os.path.join(dirpath, fn), WIKI).replace(os.sep, "/")
             if rel in mapping:            # 映射表里显式登记过的，以表为准
                 continue
+            if rel.startswith("pages/分类/"):
+                # 分类页必须显式登记：文件名当标题会丢掉「分类:」前缀，
+                # 撞上同名的主命名空间页面。2026-12-12 实测踩过（pages/分类/人物.wiki → 标题「人物」）。
+                problems.append("分类页必须登记 page-map.json：%s" % rel)
+                continue
             t = Target(rel, fn[:-5])
             if t.dst_name in seen:
                 problems.append("落盘重名：%s 与 %s 都会写成 pages/%s"
