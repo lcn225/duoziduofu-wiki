@@ -1,0 +1,46 @@
+name: Validate
+
+# 本工作流不推送任何内容到线上。
+#
+# 原因（2026-12-12 定）：灰机官方通道是 HuijiUpdater，而 updater 的 push 依赖
+# 三项本地状态 —— 工作区、.huiji/manifest.json 里的 revid 基线、以及登录态。
+# 这三样在 CI 里都没有，重建就等于盲推；官方安全规则第 3 条也明确要求
+# 「推送前先 dry_run 预演，确认清单后再正式推送」，这一步必须有人看。
+#
+# 所以：CI 只校验仓库自身一致性；推送在本地做（updater GUI，或 CLI 手动跑）。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 校验 page-map.json 与仓库文件一一对应
+        run: python tools/stage_pages.py --dry-run --workspace /tmp/no-workspace
+
+      - name: 校验 Data 页是合法 JSON
+        run: |
+          python - <<'PY'
+          import glob, json, sys
+          bad = []
+          for p in glob.glob("data/**/*.json", recursive=True):
+              try:
+                  json.load(open(p, encoding="utf-8"))
+              except Exception as e:
+                  bad.append("%s: %s" % (p, e))
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print("Data 页 JSON 全部合法")
+          PY

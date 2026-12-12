@@ -1,0 +1,39 @@
+{
+  "_说明": "仓库文件 → 线上标题。标题是唯一事实源，不从文件名猜（Ref_data 到底是 Ref/data 还是 Ref_data，猜不出来）。新增文件必须在此登记，否则 stage_pages.py 会报错中止。",
+  "_命名空间文件名的规律（实测，非文档）": {
+    "模块": "去掉「模块:」前缀 + .lua，子页 / 转义成 _1_",
+    "Data": "去掉「Data:」前缀，保留原 .json 后缀，子页 / 转义成 _1_",
+    "模板 / 分类 / Form": "保留前缀，转义后 + .wiki",
+    "主命名空间": "原名 + .wiki"
+  },
+
+  "templates/人物.wiki": "模板:人物",
+  "templates/功法.wiki": "模板:功法",
+  "templates/势力.wiki": "模板:势力",
+  "templates/地理.wiki": "模板:地理",
+  "templates/概念.wiki": "模板:概念",
+  "templates/法器.wiki": "模板:法器",
+  "templates/模板_人物信息框.wiki": "模板:人物信息框",
+  "templates/模板_势力信息框.wiki": "模板:势力信息框",
+  "templates/模板_Ref.wiki": "模板:Ref",
+  "templates/模板_人物页面_preload.wiki": "模板:人物页面/preload",
+  "templates/模板_首页页头.wiki": "模板:首页页头",
+  "templates/模板_首页分类框.wiki": "模板:首页分类框",
+
+  "modules/数据函数.lua": "模块:数据函数",
+  "modules/Ref.lua": "模块:Ref",
+  "modules/Ref_data.lua": "模块:Ref/data",
+  "modules/信息框.lua": "模块:信息框",
+  "modules/数据表.lua": "模块:数据表",
+  "modules/搜索器.lua": "模块:搜索器",
+  "modules/列表.lua": "模块:列表",
+
+  "forms/表单_首页.wiki": "Form:首页",
+
+  "data/人物/张谈.json": "Data:人物/张谈.json",
+  "data/人物/桂冈.json": "Data:人物/桂冈.json",
+
+  "pages/人物/张谈.wiki": "张谈",
+  "pages/人物/桂冈.wiki": "桂冈",
+  "pages/首页.wiki": "首页"
+}
