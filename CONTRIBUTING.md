@@ -1,11 +1,19 @@
 # 协作规范
 
+## 本仓库管什么、不管什么
+
+**管**：`Data:` 页的来源数据（`data/src/`，唯一事实源）、schema、模板、模块、工具。走 PR，过 CI。
+
+**不管**：条目页与聚合页的正文。这些页面**社区可以在线上自由编辑**，以线上为准，仓库不追同步。详见 [docs/page-submission.md](docs/page-submission.md)。
+
+> 灰机是 wiki，编辑自由是平台底线。全站锁编辑、所有内容由 bot 推送会被判违规（已有他站因此被关站）。我们严格管控的只有 Data。
+
 ## 怎么贡献
 
 1. Fork 本仓库，从 `master` 建分支。
 2. 按 `.claude/skills/wiki-compile/SKILL.md` 的流程编译增量。
 3. 提交 PR，说明改了哪些条目、依据哪些章节。
-4. 站长 review 合并后，Actions 自动推送到灰机 wiki。
+4. 站长 review 合并后，Actions **只自动推送 `Data:` 页**；条目页与聚合页不自动推。
 
 ## 改格式/表头
 

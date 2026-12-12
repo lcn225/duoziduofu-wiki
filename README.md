@@ -4,9 +4,10 @@
 
 ## 定位
 
-- **本仓库是单一事实源**。协作者通过 Fork/PR 贡献内容，不直接编辑线上 wiki。
-- **更新统一走站长机器人**：PR merged → GitHub Actions → `huiji-updater push` → 灰机 wiki。
-- 内容链路：**原文 → 表格（结构化数据）→ wiki 页**。
+- **本仓库是 `Data:` 的单一事实源**。数据走 Fork/PR，合并后由机器人推送。
+- **条目页与聚合页不归仓库管**。社区可以在线上自由编辑，以线上为准，仓库不追同步——规则见 [docs/page-submission.md](docs/page-submission.md)。
+- **数据更新统一走站长机器人**：PR merged → GitHub Actions → 只推 `Data:` → 灰机 wiki。
+- 内容链路：**原文 → 云端台账（腾讯文档）→ 实体数据 → wiki 页**。
 
 ## 目录结构
 
@@ -14,8 +15,10 @@
 schema/      字段规范（人物/势力/地理/法器/功法/概念）+ 世界观基线.md，硬约束来源
 templates/   条目页 wikitext 骨架，段落顺序固定
 data/        Data 页 JSON（六类实体），协作者产出增量 diff
-pages/       条目页 wikitext（六类实体）
+pages/       条目页 wikitext 初稿与版式范本（以线上为准，不追同步）
 modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
+forms/       PageForms 表单定义
+docs/        规则与规格：page-submission.md（页面投稿规则）
 reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参照，不参与部署）
 .claude/skills/wiki-compile/  编译 Skill：读增量→填字段→产出 diff
 .github/workflows/  PR merged 自动推送的 workflow

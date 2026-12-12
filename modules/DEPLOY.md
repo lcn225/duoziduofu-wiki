@@ -120,7 +120,22 @@
      而模块 INFOBOX 只有"灵地"键；不加映射会 `return ""`，信息框彻底空白。分类仍按 `地理` 生成。
   2. ✅ `convertToAge` 的 `[[齐休]]` 硬链已改（见上条），无需再处理。
 
-## 五、发布通道：HuijiUpdater 工作区（2026-12-11 实测）
+## 五、平台约束对照（依灰机官方《推土机架构/README》，全文见 `reference/huiji/推土机架构README.md`）
+
+官方明确的三条硬约束，直接决定本仓库写法：
+
+| 约束 | 本文档现状 | 处置 |
+| --- | --- | --- |
+| 推荐 Lua Module 而非 wikitext Template | 模块是 Lua ✅，但 `Module:信息框` 最终仍拼 `{{人物信息框|…}}`，卡在 5 个模板缺失（见第二节） | 先按第二节装/自建模板跑通；若长期受制，可让 `信息框.lua` 用 `mw.html` 直接出 HTML，断掉模板与 `Template:Fa` 依赖（属 v2 重写，需实测样式） |
+| `db.find`/`db.aggregate` 与其他高开销函数**共享单页 100 次**上限 | 每页调用次数少（信息框 1 次 `findOne`），未撞限 ✅ | 新增页面不要堆叠 `数据表`/`列表` 调用；同页多处取数走模块级缓存 |
+| Lua **50MB 内存**上限，推荐 `projection` / `mw.loadData()` | `Ref.lua` 已用 `mw.loadData` ✅；`数据表.lua`、`列表.lua` 的 `db.find` **无 projection、每次调用全取文档** ⚠ | 数据量涨到千级前补 projection（只取渲染用字段）+ 模块级 memo |
+
+其他要点：
+- **Data 页每页一个 `_id`**（json 一页一实体；tab/tabx 每行一实体），单文件 ≤500KB、数量不限 → 本仓库「一实体一 json」的落盘方式正确，「整体 data」只能作为 build 源，产物仍按实体切页（信息框正是按名称读单页）。
+- **禁止 bot 直连 api.php** → 与本仓库 Updater 手动发布通道一致，勿另写 api.php 推送脚本。
+- **JS 只支持 ES4**（ES5/ES6 压缩后失效），代码放 `Gadget:xxx.js` 而非 `common.js`。本仓库目前无前端代码；孕期查询工具是站外静态页，不受此限。将来若往站内搬交互控件，先做 ES4 兼容或改用 Mustache html 页。
+
+## 六、发布通道：HuijiUpdater 工作区（2026-12-11 实测）
 
 本环境**不能直接打 api.php**（Cloudflare 403，连读都拦），也**不能走 updater 的本地 HTTP/MCP**（`/api/health` 通，其余 403：账号需「实名认证 + 机器人」且要有**机长或开发者**，当前账号只有机器人/管理员）。**发布只能由站长在 HuijiUpdater GUI 里手动点。** 本地出好文件即可。
 
