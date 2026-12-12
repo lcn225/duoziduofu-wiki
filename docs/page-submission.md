@@ -8,6 +8,24 @@
 2. **infobox 由 Data 驱动**。`{{#invoke:信息框|item|人物|{{PAGENAME}}}}` 会随 Data 自动变，所以**数据变化不需要改页面**。本规则只管叙述文字（简介 / 性格与外貌 / 修行与功法 / 事迹）。
 3. **永不静默覆盖**。所有写操作必须带 `baserevid`，让 MediaWiki 自己挡住并发冲突。
 
+## 零、写入通道（先读这条）
+
+灰机官方技术指引（`reference/huiji/推土机架构README.md`）明确：**禁止 bot 直接访问 api.php**，推荐用「灰机 Wiki 数据更新器」（HuijiUpdater）做页面同步；直接请求 api.php 需向 staff 申请 authkey。
+
+这带来一个能力差异，必须先认清：
+
+| 目标 | 通道 | 能力 |
+|---|---|---|
+| `Data:` 页 | HuijiUpdater（官方工具） | 整页同步，正好符合「Data 权威、可覆盖」 |
+| 条目页 / 聚合页 | HuijiUpdater **只能整页同步** | 做不到段落级，会覆盖社区编辑 |
+| 条目页 / 聚合页（段落级） | api.php + authkey | 本文件描述的四种形态，属**站长权限下的例外操作** |
+
+所以本文件的全部规则**依赖一个外部前提**：站长已获 authkey，且 staff 认可用 api.php 做段落级编辑。
+
+**若这个前提不成立**，退化为最保守模式：条目页只 `createonly`（新建），已有页面完全交给社区，仓库不再有任何页面写入。这条退化路径是可接受的——它仍然是健康的 wiki，只是少了"帮社区补一段"的能力。
+
+> 另注：`信息框.lua` 用 `_id = "Data:" .. 类型 .. "/" .. 名称 .. ".json"` 精确查文档，所以 **Data 必须一实体一页**，不能按官方推荐的 tab 合并格式存放（除非改模块）。
+
 ## 一、四种形态
 
 先判断本次改动属于哪一种，再动手。**不要用整页重写去做本该段落级完成的事。**
@@ -123,8 +141,8 @@ summary=<必须写清改了什么>
 
 | 现状 | 问题 | 应改为 |
 |---|---|---|
-| `tools/sysop_upload.py` 用 `action=edit` 全量写 19 个页面 | 跑一次就盖掉社区编辑 | 按命名空间分流：`Data:` 覆盖，其余走 `createonly` 或段落级 |
-| `.github/workflows/push.yml` 用 `huiji-updater push --all` | 同上，且是自动触发 | 只推 `Data:` |
+| `.github/workflows/push.yml` 用 `huiji-updater push --all` | 全量推含条目页，会用仓库旧版盖掉社区编辑 | 改为**只推 `Data:`**（HuijiUpdater 正是官方推荐通道） |
+| `tools/sysop_upload.py` 用 `action=edit` 全量写 19 个页面 | 同上；且 api.php 非官方推荐通道 | Data 交 HuijiUpdater；页面写入改 `createonly` 或段落级，需 authkey |
 | 无 `pages/.state.json` | 无法判断社区改了什么 | 投稿时维护 |
 | 无 `action=compare` 前置检查 | 覆盖前看不到差异 | 每次投稿前执行 |
 
