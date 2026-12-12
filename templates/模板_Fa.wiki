@@ -1,3 +1,2 @@
-<!-- 图标模板：{{fa|图标名}}，第二参数可追加样式（掌门路同款，精简掉 documentation 依赖）。
-     当前唯一用途：模块:数据函数 的数组连接符 {{fa|angle-double-right}}。 -->
-<includeonly><i class="fa fa-{{{1|}}}" style="{{{2|}}} display:inline-block;width:1em;text-align:center;"></i></includeonly>
+<noinclude>{{documentation}}</noinclude><!--
+--><includeonly><i class="fa fa-{{{1|}}}" style="{{{2|}}} display:inline-block;width:1em;text-align:center;"></i></includeonly>
