@@ -1,0 +1,13 @@
+<noinclude>
+本模板用于标记「按章节增量建设、尚未写完」的页面。放在页面信息框之后、正文之前。
+
+用法：
+<pre>{{需要扩展|5}}</pre>
+参数 1 = 本页内容已写到第几章。可省，省略则不显示章号。
+
+所有被标记的页面自动进入 [[:Category:需要扩展]]——该分类页即全站待补清单，
+补完后把本模板删掉即可。
+</noinclude><includeonly>{{Mbox
+|type = expand
+|text = 本{{#if: {{{section|}}}|段文字|页面}}内容截至{{#if: {{{1|}}}|第 {{{1}}} 章|当前}}，后续章节待补。你可以帮助{{SITENAME}}来 [{{fullurl:{{FULLPAGENAME}}|action=edit}} 扩写它]。
+}}[[Category:需要扩展]]</includeonly>
