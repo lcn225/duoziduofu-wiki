@@ -40,7 +40,7 @@ status / push 去决定能不能推。
     python tools/stage_pages.py --commands
         打印接下来该手敲的 updater 命令（含 --dry-run 预演那条）。
 
-工作区默认 Temp/updater_ws（Temp/ 已被 .gitignore 忽略）。
+工作区默认 _scratch/updater_ws（_scratch/ 已被 .gitignore 忽略，可由 pull 重建）。
 没有工作区就先在 updater 里对该站点 pull 一次 —— 脚本没有基线会拒绝 --stage。
 """
 import argparse
@@ -51,7 +51,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))      # wiki/tools
 WIKI = os.path.dirname(HERE)                           # wiki/
 ROOT = os.path.dirname(WIKI)                           # 工作区根
-DEFAULT_WS = os.path.join(ROOT, "Temp", "updater_ws")
+DEFAULT_WS = os.path.join(ROOT, "_scratch", "updater_ws")
 MAP_FILE = os.path.join(HERE, "page-map.json")
 
 # pages/ 下这些子目录属于「正文草稿」，里面的新文件默认不进推送清单。
