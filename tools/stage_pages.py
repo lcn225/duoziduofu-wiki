@@ -28,6 +28,8 @@ status / push 去决定能不能推。
 
     python tools/stage_pages.py --stage
         真正写入工作区 pages/（只写「新建」的；Data 加 --include-data 才写）。
+        条目页（pages/**）的标题就是文件名，自动推导，不必登记进 -- 批量建条目时
+        只管往 pages/人物/ 丢文件，page-map.json 不用动。
 
     python tools/stage_pages.py --commands
         打印接下来该手敲的 updater 命令（含 --dry-run 预演那条）。
@@ -38,7 +40,6 @@ status / push 去决定能不能推。
 import argparse
 import json
 import os
-import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))      # wiki/tools
@@ -100,7 +101,12 @@ def load_map():
 
 
 def collect():
-    """按映射表产出 Target，并做双向校验（不漏、不多）。"""
+    """按映射表 + pages/ 自动推导产出 Target，并做校验。
+
+    条目页（pages/**）的标题就是文件名，不存在歧义，因此不必登记 ——
+    批量建条目时不用为每个新页手改 page-map.json。
+    模板 / 模块 / Form / Data 的标题仍需显式登记（见 page-map.json 顶部说明）。
+    """
     mapping = load_map()
     targets, seen, problems = [], {}, []
 
@@ -117,7 +123,24 @@ def collect():
         seen[t.dst_name] = title
         targets.append(t)
 
-    # 仓库里有、但没登记的（只查约定的四个目录，避免把 README 也算进去）
+    # pages/ 下的条目页：标题 = 文件名，自动推导
+    base = os.path.join(WIKI, "pages")
+    for dirpath, _dirs, files in os.walk(base):
+        for fn in sorted(files):
+            if not fn.endswith(".wiki"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), WIKI).replace(os.sep, "/")
+            if rel in mapping:            # 映射表里显式登记过的，以表为准
+                continue
+            t = Target(rel, fn[:-5])
+            if t.dst_name in seen:
+                problems.append("落盘重名：%s 与 %s 都会写成 pages/%s"
+                                % (seen[t.dst_name], t.title, t.dst_name))
+                continue
+            seen[t.dst_name] = t.title
+            targets.append(t)
+
+    # 模板 / 模块 / Form / Data 必须登记，漏一个就可能推错标题
     known = set(mapping)
     for d in ("templates", "modules", "forms"):
         p = os.path.join(WIKI, d)
@@ -128,15 +151,13 @@ def collect():
                 rel = "%s/%s" % (d, fn)
                 if rel not in known:
                     problems.append("未登记的文件：%s（请补进 page-map.json）" % rel)
-    for d in ("data", "pages"):
-        base = os.path.join(WIKI, d)
-        for dirpath, _dirs, files in os.walk(base):
-            for fn in files:
-                if not fn.endswith((".wiki", ".json")):
-                    continue
-                rel = os.path.relpath(os.path.join(dirpath, fn), WIKI).replace(os.sep, "/")
-                if rel not in known:
-                    problems.append("未登记的文件：%s（请补进 page-map.json）" % rel)
+    for dirpath, _dirs, files in os.walk(os.path.join(WIKI, "data")):
+        for fn in files:
+            if not fn.endswith(".json"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), WIKI).replace(os.sep, "/")
+            if rel not in known:
+                problems.append("未登记的文件：%s（请补进 page-map.json）" % rel)
 
     if problems:
         print("映射表与仓库不一致，中止：")
@@ -144,6 +165,19 @@ def collect():
             print("  - " + p)
         raise SystemExit(2)
     return targets
+
+
+def stage_copy(src, dst):
+    """写入工作区，换行统一成 LF。
+
+    仓库是 CRLF（git 在 Windows 上会转），线上是 LF。不归一的话，
+    每次推送线上历史都会显示「整文件重写」——DEPLOY.md 第六节已记过这个坑。
+    """
+    with open(src, "rb") as f:
+        data = f.read()
+    data = data.replace(b"\r\n", b"\n")
+    with open(dst, "wb") as f:
+        f.write(data)
 
 
 def load_baseline(ws):
@@ -226,8 +260,8 @@ def main():
             os.makedirs(dst_dir, exist_ok=True)
             print("\n写入 %s：" % dst_dir)
             for t in to_write:
-                shutil.copyfile(os.path.join(WIKI, t.src),
-                                os.path.join(dst_dir, t.dst_name))
+                stage_copy(os.path.join(WIKI, t.src),
+                           os.path.join(dst_dir, t.dst_name))
                 print("  [写入] %s" % t.dst_name)
             print("\n共写入 %d 个文件。" % len(to_write))
 
