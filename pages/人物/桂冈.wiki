@@ -47,9 +47,9 @@
 
 ==出处==
 {{reflist}}
-[[Category:飞鹰门人物]]
-[[Category:十三太保人物]]
-[[Category:三才阵参与者]]
 <!-- 其余分类由信息框模块从 Data:人物/桂冈.json 自动生成，无需手写：
      Category:人物（范畴）、Category:练气二层（境界）、Category:双灵根/兽灵根/器灵根（灵根）、Category:双本命（本命）。
      境界-div 分类随 Data 的 境界 值同步变化：升级只需改 Data，信息框与分类一起变。 -->
+[[Category:飞鹰门人物]]
+[[Category:十三太保人物]]
+[[Category:三才阵参与者]]
