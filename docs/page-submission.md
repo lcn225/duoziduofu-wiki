@@ -43,9 +43,19 @@
 ### 1. 新建（现行，走 updater，不碰 api.php）
 
 1. 文件放进仓库对应目录（`templates/` / `modules/` / `forms/` / `data/` / `pages/`），并在 `tools/page-map.json` 里登记它的线上标题；
-2. `python tools/stage_pages.py --dry-run` —— 确认它落在「新建」一栏。落在「跳过」说明线上已有，不许推；
+2. `python tools/stage_pages.py --dry-run` —— 确认它落在「新建」或「草稿区新增」一栏。落在「跳过」说明线上已有，不许推；
 3. `python tools/stage_pages.py --stage --commands` —— 写进工作区并打印要敲的命令；
+   默认**只写框架页**（模板/模块/表单/Data/首页/年表）。**正文条目页不写。**
 4. 按打印的命令先 `push --dry-run` 预演，核对输出的标题，再去掉预演标志正式推。
+
+> **草稿区这道闸（2026-12-12 起）**
+> `pages/` 下 6 个实体子目录（人物/功法/势力/地理/概念/法器）的定位是**正文草稿与互审区**，
+> 里面随时可能有没定稿的稿子。所以脚本对新出现的条目页默认拦下，只在「草稿区新增」一栏列出。
+> 整批确认定稿后，才加 `--include-pages` 放行：
+> ```
+> python tools/stage_pages.py --stage --include-pages --commands
+> ```
+> `pages/` 根下的首页、大事年表是确定产物，不受这道闸影响。
 
 「新建」的判据是工作区 manifest（由 pull 生成）。没有 manifest 时脚本拒绝写入 —— 宁可不传，也不能盲推。
 

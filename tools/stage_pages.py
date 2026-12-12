@@ -28,8 +28,14 @@ status / push 去决定能不能推。
 
     python tools/stage_pages.py --stage
         真正写入工作区 pages/（只写「新建」的；Data 加 --include-data 才写）。
-        条目页（pages/**）的标题就是文件名，自动推导，不必登记进 -- 批量建条目时
-        只管往 pages/人物/ 丢文件，page-map.json 不用动。
+        条目页（pages/<实体类>/）的标题就是文件名，自动推导，不必登记进 --
+        批量建条目时只管往 pages/人物/ 丢文件，page-map.json 不用动。
+
+        ⚠ 但「新建的条目页」默认【不写】，要加 --include-pages 才写。
+          原因：pages/ 自 2026-12-12 起定位为「正文草稿与互审区」，里面可能
+          躺着未定稿的稿子。不设这道闸，一次 --stage 就会把半成品当成新建页推上线。
+          受保护的是 6 个实体子目录（见 DRAFT_DIRS）；pages/ 根下的首页、年表
+          属确定产物，不受影响，照常可推。
 
     python tools/stage_pages.py --commands
         打印接下来该手敲的 updater 命令（含 --dry-run 预演那条）。
@@ -47,6 +53,17 @@ WIKI = os.path.dirname(HERE)                           # wiki/
 ROOT = os.path.dirname(WIKI)                           # 工作区根
 DEFAULT_WS = os.path.join(ROOT, "Temp", "updater_ws")
 MAP_FILE = os.path.join(HERE, "page-map.json")
+
+# pages/ 下这些子目录属于「正文草稿」，里面的新文件默认不进推送清单。
+# pages/ 根下的首页、多子多福大事年表等聚合页是确定产物，不在此列。
+DRAFT_DIRS = (
+    "pages/人物",
+    "pages/功法",
+    "pages/势力",
+    "pages/地理",
+    "pages/概念",
+    "pages/法器",
+)
 
 SITE = "duoziduofu"
 
@@ -90,6 +107,11 @@ class Target(object):
     @property
     def is_data(self):
         return self.title.startswith("Data:")
+
+    @property
+    def is_draft(self):
+        """是否属于正文草稿区（6 个实体子目录）。新文件默认不推。"""
+        return any(self.src.startswith(d + "/") for d in DRAFT_DIRS)
 
 
 def load_map():
@@ -205,6 +227,10 @@ def main():
     ap.add_argument("--stage", action="store_true", help="写入工作区 pages/")
     ap.add_argument("--include-data", action="store_true",
                     help="允许写已存在的 Data 页（Data 是我们自己的数据）")
+    ap.add_argument("--include-pages", action="store_true",
+                    help="允许写「新建的条目页」（pages/ 下 6 个实体子目录）。"
+                         "默认不写 —— 那里是正文草稿区，可能含未定稿内容。"
+                         "确认整批草稿都已定稿后再加此参数")
     ap.add_argument("--also", default="",
                     help="强制重推线上已存在的文件（写仓库相对路径，逗号分隔）。"
                          "用于我们自己建的模块/模板升级，如 modules/Ref_data.lua")
@@ -215,10 +241,11 @@ def main():
     baseline, synced = load_baseline(ws)
     targets = collect()
 
-    new, data_exists, skip = [], [], []
+    new, draft, data_exists, skip = [], [], [], []
     for t in targets:
         if baseline is None or t.dst_name not in baseline:
-            new.append(t)
+            # 「线上没有」分两种：框架/聚合页可推，正文草稿默认拦下
+            (draft if t.is_draft else new).append(t)
         elif t.is_data:
             data_exists.append(t)
         else:
@@ -233,8 +260,8 @@ def main():
     if args.status and baseline is not None:
         print("--status：基线可用，「新建」一列即线上不存在，可以推。")
 
-    print("\n仓库共 %d 个文件：新建 %d / Data 已存在 %d / 其余已存在 %d"
-          % (len(targets), len(new), len(data_exists), len(skip)))
+    print("\n仓库共 %d 个文件：新建 %d / 草稿区新增 %d / Data 已存在 %d / 其余已存在 %d"
+          % (len(targets), len(new), len(draft), len(data_exists), len(skip)))
 
     def show(tag, items, note):
         if not items:
@@ -244,13 +271,26 @@ def main():
             print("  %-26s %s  ->  pages/%s" % (t.title, t.src, t.dst_name))
 
     show("新建", new, "线上不存在，可经 updater 推送")
+    show("草稿区新增", draft,
+         "pages/ 下的正文草稿，默认不推；整批定稿后加 --include-pages 才写")
     show("Data 已存在", data_exists,
          "线上已有；Data 是我们自己的数据，但需 --include-data 才写")
     show("跳过", skip, "线上已有，属社区内容，不覆盖")
 
     to_write = list(new)
+    if args.include_pages:
+        to_write += draft
     if args.include_data:
         to_write += data_exists
+
+    if to_write:
+        extra = []
+        if args.include_pages and draft:
+            extra.append("草稿区 %d" % len(draft))
+        if args.include_data and data_exists:
+            extra.append("Data 已存在 %d" % len(data_exists))
+        print("\n待写合计 %d 个%s" % (len(to_write),
+              "（含 %s）" % "、".join(extra) if extra else ""))
 
     # --also：强制重推我们自己建、线上已存在的文件（模块/模板升级）
     forced_srcs = [s.strip() for s in args.also.split(",") if s.strip()]
