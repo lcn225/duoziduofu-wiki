@@ -107,6 +107,12 @@ local function addCategory(k, v)
 		local cat = v .. "系功法"
 		addGCategory(cat)
 		return "|" .. k .. "=[[:Category:" .. cat .. "|" .. v .. "]]"
+	elseif k == "地域" then
+		-- 地域必须带类型后缀（势力→「鄂水中游势力」、地点→「鄂水流域地点」）。
+		-- 裸写地域值会让同一地名把势力与地点混进同一个分类（2026-12-12 萧家即如此）。
+		local cat = v .. (gType == "地理" and "地点" or gType)
+		addGCategory(cat)
+		return "|" .. k .. "=[[:Category:" .. cat .. "|" .. v .. "]]"
 	else
 		addGCategory(v)
 		return "|" .. k .. "=[[:Category:" .. v .. "|" .. v .. "]]"
@@ -156,6 +162,26 @@ local function addPinJie(jie, pin)
 	return ret .. " [[:Category:" .. gType .. "|" .. gType .. "]]"
 end
  
+-- 灰机 db.findOne 在 _id 不存在时返回**空表**而非 nil：模板页、预载页首行同样会调用本模块，
+-- 只判 not data 会把「查无此条」渲成一个只有类型名的空信息框，并照常写入类型分类
+-- （2026-12-12：模板:人物、模板:人物页面/preload 因此混进 分类:人物）。
+-- 除 _id 外一个键都没有，即视为查无此条。
+local function isEmptyData(t)
+	if type(t) ~= "table" then
+		return true
+	end
+	-- 正常条目必有「名称」；先认这个键，避免 db 返回代理表时 pairs 取不到键而误判
+	if t["名称"] ~= nil then
+		return false
+	end
+	for k in pairs(t) do
+		if k ~= "_id" then
+			return false
+		end
+	end
+	return true
+end
+
 -- Export to be invoked
 function p.item(frame)
 	gType = frame.args[1]
@@ -172,10 +198,16 @@ function p.item(frame)
 	local data = mw.huiji.db.findOne(query)
 	local infobox = INFOBOX[realType]
  
-	if not data or not infobox then
+	if isEmptyData(data) or not infobox then
 		return ""
 	end
- 
+
+	-- 只在主命名空间（条目页）加分类。模板、预载、模板说明页也会调用本模块，
+	-- 不挡就会把 模板:人物 之类的页面塞进 分类:人物。
+	if mw.title.getCurrentTitle().namespace ~= 0 then
+		return ""
+	end
+
 	addGCategory(gType)
  
 	local str = "{{" .. realType .. "信息框"
