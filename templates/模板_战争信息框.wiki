@@ -1,0 +1,74 @@
+<includeonly>{{infobox
+|title ={{PAGENAME}}
+|above= {{{above|}}}
+|below= {{{below|}}}
+|caption= {{{caption|}}}
+|image ={{#if:{{{image|}}}|[[File:{{{image|}}}|300px]]}}
+|label1= 所属战争
+|data1 = {{{冲突|}}}
+|label2= 时间
+|data2 = {{{时间|}}}
+|label3= 地点
+|data3 = {{{地点|}}}
+|label4= 结果
+|data4 = {{{结果|}}}
+|label5= 领土变更
+|data5 = {{{领土变更|}}}
+|data10=
+<table style="width:100%; text-align:left;">
+{{#if:{{{战斗方1|}}}{{{战斗方2|}}}|
+<tr><td colspan=2 style="background-color: lightgrey; text-align: center; padding:8px;">'''战斗双方'''</td></tr>
+<tr><td width=50% style="padding: 10px; border-right: 1px dotted #aaa;">{{{战斗方1}}}</td>
+    <td width=50% style="padding: 10px;"                               >{{{战斗方2}}}</td>
+</tr>
+}}
+{{#if:{{{指挥1|}}}{{{指挥2|}}}|
+<tr><td colspan=2 style="background-color: lightgrey; text-align: center; padding:8px;">'''指挥官'''</td></tr>
+<tr><td width=50% style="padding: 10px; border-right: 1px dotted #aaa;">{{{指挥1}}}</td>
+    <td width=50% style="padding: 10px;"                               >{{{指挥2}}}</td>
+</tr>
+}}
+{{#if:{{{战力1|}}}{{{战力2|}}}|
+<tr><td colspan=2 style="background-color: lightgrey; text-align: center; padding:8px;">'''战力'''</td></tr>
+<tr><td width=50% style="padding: 10px; border-right: 1px dotted #aaa;">{{{战力1}}}</td>
+    <td width=50% style="padding: 10px;"                               >{{{战力2}}}</td>
+</tr>
+}}
+{{#if:{{{损失1|}}}{{{损失2|}}}|
+<tr><td colspan=2 style="background-color: lightgrey; text-align: center; padding:8px;">'''伤亡与损失'''</td></tr>
+<tr><td width=50% style="padding: 10px; border-right: 1px dotted #aaa;">{{{损失1}}}</td>
+    <td width=50% style="padding: 10px;"                               >{{{损失2}}}</td>
+</tr>
+}}
+</table>
+}}
+</includeonly><noinclude>
+<!-- 战争条目专用信息框。取自兄弟站「修真门派掌门路维基」的 模板:战争信息框，依赖 模板:Infobox。
+     参数：冲突（所属战争）／时间／地点／结果／领土变更／战斗方1・2／指挥1・2／战力1・2／损失1・2／above／below／caption／image。
+     注：本框**不在 模块:信息框 的人物/势力/灵地/法器/功法 五类之内**，是独立模板，页面首行直接写 {{战争信息框 ...}}。
+     时间一律填飞鹰纪年（{{Year}} 不适用，信息框内直接写「飞鹰x年」）。 -->
+<templatedata>
+{
+    "params": {
+        "冲突": { "suggested": true, "example": "萧家山门之战" },
+        "时间": { "suggested": true, "example": "飞鹰1年夏" },
+        "地点": { "suggested": true, "example": "[[萧家山门]]" },
+        "结果": { "suggested": true, "example": "洪晃一方胜利；萧家战败" },
+        "领土变更": { "suggested": true, "example": "萧家山门易主" },
+        "战斗方1": { "suggested": true, "example": "'''攻方'''：[[飞鹰门]]、[[郑家]]及各路劫修" },
+        "战斗方2": { "suggested": true, "example": "'''守方'''：[[萧家]]" },
+        "指挥1": { "suggested": true, "example": "'''飞鹰门'''：[[洪晃]]" },
+        "指挥2": { "suggested": true, "example": "'''萧家'''：筑基老祖（原文未具名）" },
+        "战力1": { "suggested": true, "example": "'''筑基修士'''：x人<br>'''练气修士'''：xx人" },
+        "战力2": { "suggested": true, "example": "'''筑基修士'''：1人" },
+        "损失1": { "suggested": true, "example": "[[洪赫]]等四名太保身死" },
+        "损失2": { "suggested": true, "example": "筑基老祖被斩，山门失守" },
+        "image": { "suggested": true, "example": "icon_no_image.png", "type": "wiki-file-name" },
+        "above": { "suggested": true },
+        "below": { "suggested": true },
+        "caption": { "suggested": true },
+        "style": { "suggested": false }
+    }
+}
+</templatedata>
+</noinclude>
