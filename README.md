@@ -4,24 +4,44 @@
 
 ## 定位
 
-- **本仓库是 `Data:` 的单一事实源**。数据走 Fork/PR，合并后由机器人推送。
-- **条目页与聚合页不归仓库管**。社区可以在线上自由编辑，以线上为准，仓库不追同步——规则见 [docs/page-submission.md](docs/page-submission.md)。
-- **数据更新统一走站长机器人**：PR merged → GitHub Actions → 只推 `Data:` → 灰机 wiki。
-- 内容链路：**原文 → 云端台账（腾讯文档）→ 实体数据 → wiki 页**。
+本仓库承担三件事：
+
+- **数据源**：`data/` 是 `Data:` 页的单一事实源。改字段走 Fork/PR，**合并后由站长在本地推送**（CI 不推送，原因见下）。
+- **方法分发**：`schema/` + 两个 skill + `templates/` 是给协作者拿走的工具包。clone 下来装进自己的 AI 工具，用自己手上的原文产出，不需要碰 PR。
+- **正文草稿**：`pages/` 是条目正文的草稿与评审区。**线上才是正文的权威**——社区在线上编辑是正常行为，仓库不追同步。正文上线靠人工粘贴，规则见 [docs/page-submission.md](docs/page-submission.md)。
+
+> **为什么 CI 不推送**：灰机禁止 bot 直连 api.php；官方推荐的 HuijiUpdater 依赖三样本地状态（工作区、manifest 的 revid 基线、登录态），CI 里一样都没有，重建基线等于盲推。所以 Actions 只校验，推送由站长本地人工做。
+
+内容链路：**原文 → 实体数据 → 灰机页面**。原文不进本仓库，每位协作者各自持有。
+
+## 两个 skill，两条产物
+
+| Skill | 输入 → 输出 | 交付方式 |
+|---|---|---|
+| `data-compile` | 原文 → `data/` 下的 JSON 增量 diff | 提 PR → 站长推送 |
+| `page-compile` | 原文 → 条目页 wikitext | 自己贴到灰机，或写进 `pages/` 走 PR |
+
+两个 skill 共用 `schema/模块调用速查.md` 与 `schema/考据易错点.md`，模块用法和已知的坑只写一遍。
 
 ## 目录结构
 
 ```
-schema/      字段规范（人物/势力/地理/法器/功法/概念）+ 世界观基线.md，硬约束来源
+schema/      字段规范（人物/势力/地理/法器/功法/概念）
+             + 世界观基线.md（两作字段语义对照）
+             + 模块调用速查.md（两个 skill 共用）
+             + 考据易错点.md（两个 skill 共用）
 templates/   条目页 wikitext 骨架，段落顺序固定
 data/        Data 页 JSON（六类实体），协作者产出增量 diff
-pages/       条目页 wikitext 初稿与版式范本（以线上为准，不追同步）
+pages/       条目页 wikitext 草稿与版式范本（线上为准，不追同步）
 modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
 forms/       PageForms 表单定义
 docs/        规则与规格：page-submission.md（页面投稿规则）
+tools/       stage_pages.py（仓库 → updater 工作区映射）、page-map.json
 reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参照，不参与部署）
-.claude/skills/wiki-compile/  编译 Skill：读增量→填字段→产出 diff
-.github/workflows/  PR merged 自动推送的 workflow
+.claude/skills/
+  data-compile/   原文 → Data JSON
+  page-compile/   原文 → 条目页 wikitext
+.github/workflows/validate.yml   只校验，不推送
 ```
 
 原文、云端快照、孕期查询工具等敏感/无关内容**不在本仓库**，保留在工作区外层。
@@ -51,8 +71,8 @@ reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参
 
 ## 范式来源
 
-schema 字段与条目模板参照掌门路 wiki 的实际数据文件（工作区 `zml/` 目录）：
-- `data/zml_huiji_dataV7_人物.csv` 等 4 张表 → 字段名对齐依据
+schema 字段与条目模板参照掌门路 wiki 的实际数据文件（本仓库 `reference/zml/`）：
+- `reference/zml/data/zml_huiji_dataV7_人物.csv` 等 4 张表 → 字段名对齐依据
 - `掌门路wiki模板.txt` / `掌门路wiki数据结构.txt` / `齐妆示例.txt` → 模板调用与段落结构依据
 - 关键信息：infobox 用 `{{#invoke:信息框|item|人物|{{PAGENAME}}}}` 由 Data 自动驱动；出处用 `{{Ref|c|章号}}`。
 
@@ -66,7 +86,9 @@ schema 字段与条目模板参照掌门路 wiki 的实际数据文件（工作�
 
 ## 起步顺序
 
-先做"人物"一条线跑通闭环（Data diff → PR → bot 推送 → 页面渲染），再做势力，最后世界观。
+先做「人物」一条线跑通闭环：Data 定稿 → 信息框渲染正确 → 正文初稿 → 上线看效果。再做势力，最后世界观。
+
+跑通之前不要批量铺页。几百个空页在 wiki 社区是负面行为，也会稀释「最近更新」。
 
 ## 协作
 
