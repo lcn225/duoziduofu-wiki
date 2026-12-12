@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""L0 机检：提交前跑一遍，挡住「静默错」类问题。
+
+用法:
+    python tools/qc_pages.py            # 全量
+    python tools/qc_pages.py 人物 卫晋   # 只查某几页（目录名或页名片段）
+
+退出码 0 = 无 error（warning 不算），1 = 有 error。
+
+检查项:
+  E1 首行 invoke 的类型参数与 data/ 目录同名，且 Data 文件存在
+  E2 正文出现「第X章」（{{Ref}} 与 {{Quote}} 署名位之外）
+  E3 有 {{Ref|c|N}} 却缺 ==出处== 或 {{Reflist}}
+  E4 手写分类不在 schema/分类体系.md 里，或手写了 Ａ/Ｂ 类（模块会自动生成）
+  E5 节序与 preload 不符（缺必备节 / 顺序颠倒 / 用已废节名）
+  E6 Data JSON 解析失败
+  E7 文件缺末尾换行
+  E8 手写分类没放在文件末尾
+  W1 否定式断言（原文未…／无事迹／仅见…）：这类句子等于宣称查遍全书，必须人工确认
+  W2 同页内链重复（只做首次出现）
+  W3 页面缺 Data（除概念、战争、分类页）
+"""
+import io
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+TYPES = ("人物", "势力", "地理", "法器", "功法")
+
+# preload 的必备节序（扩展节允许插在其母节之后，不在此列）
+PRELOAD = {
+    "人物": ["简介", "性格与外貌", "修行与功法", "事迹", "出处"],
+    "势力": ["简介", "位置", "成员", "事迹", "出处"],
+    "地理": ["简介", "位置", "格局", "势力", "事迹", "出处"],
+    "法器": ["简介", "出场", "出处"],
+    "功法": ["简介", "出处"],
+}
+RETIRED_HEADS = {"沿革", "组织架构", "地理"}  # 「地理」作节名已拆为 位置+格局
+
+MAINT_CATS = {"需要扩展", "正在施工", "需要帮助", "有脚本错误的页面",
+              "含有受损文件链接的页面", "消歧义页", "模板", "模板文件",
+              "帮助", "维基管理", "配图"}
+
+NEGATIVE = re.compile(r"原文未|未作任何|未正面描写|未涉及|未写其|未标|"
+                      r"无事迹|无其他记载|仅见于|此外无|待后续补|均未")
+
+
+def load_taxonomy():
+    """从 schema/分类体系.md 解析出：全部分类名、Ａ/Ｂ 类名字。"""
+    p = os.path.join(ROOT, "schema", "分类体系.md")
+    text = io.open(p, encoding="utf-8").read()
+    all_names, auto_names = set(), set()
+
+    for line in text.split("\n"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        way = cells[2]
+        names = set()
+        for m in re.finditer(r"`([^`]+)`", cells[0]):
+            for part in re.split(r"／|/", m.group(1)):
+                part = part.strip()
+                if not part or "{" in part or "|" in part or "…" in part:
+                    continue
+                names.add(part)
+        all_names |= names
+        if way in ("Ａ", "Ｂ"):
+            auto_names |= names
+
+    # 表里用省略号概括的枚举，补全
+    all_names |= {"练气%s层" % i for i in ("一", "二", "三", "四", "五",
+                                          "六", "七", "八", "九", "十")}
+    all_names |= {"筑基初期", "筑基中期", "筑基后期"}
+    return all_names, auto_names
+
+
+def split_heads(text):
+    return [m.strip() for m in re.findall(r"^==\s*([^=].*?)\s*==\s*$", text, re.M)]
+
+
+def handwritten_cats(text):
+    return [(m.start(), m.group(1).strip())
+            for m in re.finditer(r"^\[\[Category:([^\]|]+)\]\]\s*$", text, re.M)]
+
+
+def check_page(path, rel, all_cats, auto_cats):
+    errs, warns = [], []
+    text = io.open(path, encoding="utf-8").read()
+    name = os.path.basename(path)[:-5]
+
+    # 分类页、年表等非实体页只做通用检查
+    first = text.split("\n", 1)[0].strip()
+    m = re.match(r"\{\{#invoke:信息框\|item\|([^|}]+)\|", first)
+
+    if m:
+        gtype = m.group(1).strip()
+        if gtype not in TYPES:
+            errs.append("E1 首行类型 `%s` 不在五类内（概念页不该调信息框）" % gtype)
+        elif gtype != rel.split("/")[-2]:
+            errs.append("E1 类型 `%s` 与目录 `%s` 不一致" % (gtype, rel.split("/")[-2]))
+        else:
+            dp = os.path.join(ROOT, "data", gtype, name + ".json")
+            if not os.path.exists(dp):
+                errs.append("E1 Data 缺失：data/%s/%s.json" % (gtype, name))
+            else:
+                try:
+                    json.load(io.open(dp, encoding="utf-8"))
+                except Exception as e:
+                    errs.append("E6 Data JSON 非法：%s" % str(e)[:60])
+
+        heads = split_heads(text)
+        need = PRELOAD.get(gtype)
+        if need:
+            idx = []
+            for h in need:
+                if h in heads:
+                    idx.append(heads.index(h))
+                elif h not in ("简介", "出处"):
+                    # 史实不足以支撑该节时允许暂缺，但要留痕（宁缺勿凑）
+                    warns.append("W4 缺节「%s」（史实不足可暂缺，勿写空节）" % h)
+            if idx != sorted(idx):
+                errs.append("E5 节序错：%s" % " / ".join(heads))
+        for h in heads:
+            if h in RETIRED_HEADS:
+                errs.append("E5 用了已废节名「%s」" % h)
+
+    # E2 正文章节号（排除 {{Ref}} 所在行）
+    for i, line in enumerate(text.split("\n"), 1):
+        if "{{Ref" in line or "{{Quote" in line:
+            continue  # 章号只许活在 {{Ref}} 与 {{Quote}} 的署名位
+        if re.search(r"第[0-9一二三四五六七八九十]+章", line):
+            errs.append("E2 正文含章节号 L%d：%s" % (i, line.strip()[:40]))
+
+    # E3 出处节
+    if "{{Ref|c|" in text or "{{Ref|cc|" in text:
+        if not re.search(r"==\s*出处\s*==", text):
+            errs.append("E3 有 {{Ref}} 却缺「==出处==」")
+        elif "reflist" not in text.lower():
+            errs.append("E3 缺 {{Reflist}}")
+
+    # E4 / E8 分类（分类页本身就是 [[Category:父]]，不受这两条约束）
+    cats = [] if rel.startswith("分类/") else handwritten_cats(text)
+    for pos, c in cats:
+        if c in MAINT_CATS:
+            continue
+        if c in auto_cats:
+            errs.append("E4 手写了 Ａ/Ｂ 类「%s」（模块自动生成）" % c)
+        elif c not in all_cats:
+            errs.append("E4 分类「%s」不在 schema/分类体系.md" % c)
+    if cats:
+        tail = text[max(p for p, _ in cats):]
+        if tail.strip().replace("\n", "") and not all(
+                re.fullmatch(r"\[\[Category:[^\]]+\]\]", l.strip())
+                for l in tail.strip().split("\n") if l.strip()):
+            errs.append("E8 分类行之后还有其他内容")
+
+    # E7 末尾换行（一级分类页允许空内容）
+    if text and not text.endswith("\n"):
+        errs.append("E7 缺末尾换行")
+
+    # W1 否定式断言
+    for i, line in enumerate(text.split("\n"), 1):
+        if NEGATIVE.search(line):
+            warns.append("W1 否定断言 L%d：%s" % (i, line.strip()[:40]))
+
+    # W2 内链重复
+    seen = {}
+    for lm in re.finditer(r"\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]", text):
+        t = lm.group(1).strip()
+        if t.startswith("Category:") or t == name:
+            continue
+        seen[t] = seen.get(t, 0) + 1
+    dup = {k: v for k, v in seen.items() if v > 1}
+    if dup:
+        warns.append("W2 内链重复：%s" % "、".join("%s×%d" % (k, v) for k, v in dup.items()))
+
+    return errs, warns
+
+
+def main():
+    filters = sys.argv[1:]
+    all_cats, auto_cats = load_taxonomy()
+    nerr = nwarn = npage = 0
+
+    for root, _, files in os.walk(os.path.join(ROOT, "pages")):
+        for f in sorted(files):
+            if not f.endswith(".wiki"):
+                continue
+            path = os.path.join(root, f)
+            rel = os.path.relpath(path, os.path.join(ROOT, "pages")).replace("\\", "/")
+            if filters and not any(x in rel for x in filters):
+                continue
+            npage += 1
+            errs, warns = check_page(path, rel, all_cats, auto_cats)
+            if errs or warns:
+                print("\n%s" % rel)
+                for e in errs:
+                    print("  ✗", e)
+                for w in warns:
+                    print("  !", w)
+            nerr += len(errs)
+            nwarn += len(warns)
+
+    print("\n—— 共查 %d 页：%d 个 error，%d 个 warning ——" % (npage, nerr, nwarn))
+    if nerr:
+        print("error 必须清零再提交；warning 逐条人工确认。")
+    return 1 if nerr else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
