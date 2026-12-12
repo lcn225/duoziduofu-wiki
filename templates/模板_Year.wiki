@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Year|get|{{{1|}}}|{{{2|}}}}}</includeonly><noinclude>
+纪年模板。条目页正文写 <code><nowiki>{{Year|1}}</nowiki></code> 得「飞鹰1年」并链到 [[多子多福大事年表]] 对应年份；开派以前写 <code><nowiki>{{Year|-3}}</nowiki></code> 得「飞鹰前3年」；年表页内需要显式锚点时写 <code><nowiki>{{Year|1|a}}</nowiki></code>。
+</noinclude>
