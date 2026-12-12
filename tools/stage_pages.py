@@ -205,6 +205,9 @@ def main():
     ap.add_argument("--stage", action="store_true", help="写入工作区 pages/")
     ap.add_argument("--include-data", action="store_true",
                     help="允许写已存在的 Data 页（Data 是我们自己的数据）")
+    ap.add_argument("--also", default="",
+                    help="强制重推线上已存在的文件（写仓库相对路径，逗号分隔）。"
+                         "用于我们自己建的模块/模板升级，如 modules/Ref_data.lua")
     ap.add_argument("--commands", action="store_true", help="打印后续 updater 命令")
     args = ap.parse_args()
 
@@ -248,6 +251,20 @@ def main():
     to_write = list(new)
     if args.include_data:
         to_write += data_exists
+
+    # --also：强制重推我们自己建、线上已存在的文件（模块/模板升级）
+    forced_srcs = [s.strip() for s in args.also.split(",") if s.strip()]
+    if forced_srcs:
+        by_src = {t.src: t for t in targets}
+        missing = [s for s in forced_srcs if s not in by_src]
+        if missing:
+            print("\n--also 指定的文件不在仓库映射里，中止：")
+            for s in missing:
+                print("  - " + s)
+            return 2
+        forced = [by_src[s] for s in forced_srcs]
+        to_write = forced + [t for t in to_write if t.src not in forced_srcs]
+        print("\n【--also 强制重推】%s" % "、".join(t.title for t in forced))
 
     if args.stage:
         if not to_write:
