@@ -17,7 +17,7 @@ local function labelOf(year)
 end
 
 -- {{#invoke:Year|get|1}}      -> [[多子多福大事年表#飞鹰1年|飞鹰1年]]
--- {{#invoke:Year|get|-3}}     -> [[多子多福大事年表#飞鹰前3年|飞鹰前3年]]
+-- {{#invoke:Year|get|-4}}     -> [[多子多福大事年表#飞鹰前4年|飞鹰前4年]]
 -- {{#invoke:Year|get|1|a}}    -> <span id="飞鹰1年"></span>飞鹰1年（年表页内显式锚点）
 function p.get(frame)
     local year = frame.args[1]
