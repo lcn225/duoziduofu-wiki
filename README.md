@@ -6,11 +6,11 @@
 
 本仓库承担三件事：
 
-- **数据源**：`data/` 是 `Data:` 页的单一事实源。改字段走 Fork/PR，**合并后由站长在本地推送**（CI 不推送，原因见下）。
+- **数据源**：`data/` 是 `Data:` 页的单一事实源。改字段走 Fork/PR，**合并后由机长在本地推送**（CI 不推送，原因见下）。`data/gen/` 是它的派生总表视图（只读，不手改）。
 - **方法分发**：`schema/` + 两个 skill + `templates/` 是给协作者拿走的工具包。clone 下来装进自己的 AI 工具，用自己手上的原文产出，不需要碰 PR。
 - **正文草稿**：`pages/` 是条目正文的草稿与评审区。**线上才是正文的权威**——社区在线上编辑是正常行为，仓库不追同步。正文上线靠人工粘贴，规则见 [docs/page-submission.md](docs/page-submission.md)。
 
-> **为什么 CI 不推送**：灰机禁止 bot 直连 api.php；官方推荐的 HuijiUpdater 依赖三样本地状态（工作区、manifest 的 revid 基线、登录态），CI 里一样都没有，重建基线等于盲推。所以 Actions 只校验，推送由站长本地人工做。
+> **为什么 CI 不推送**：灰机禁止 bot 直连 api.php；官方推荐的 HuijiUpdater 依赖三样本地状态（工作区、manifest 的 revid 基线、登录态），CI 里一样都没有，重建基线等于盲推。所以 Actions 只校验，推送由机长本地人工做。
 
 内容链路：**原文 → 实体数据 → 灰机页面**。原文不进本仓库，每位协作者各自持有。
 
@@ -18,10 +18,19 @@
 
 | Skill | 输入 → 输出 | 交付方式 |
 |---|---|---|
-| `data-compile` | 原文 → `data/` 下的 JSON 增量 diff | 提 PR → 站长推送 |
+| `data-compile` | 原文 → `data/` 下的 JSON 增量 diff | 提 PR → 机长推送 |
 | `page-compile` | 原文 → 条目页 wikitext | 自己贴到灰机，或写进 `pages/` 走 PR |
 
 两个 skill 共用 `schema/模块调用速查.md` 与 `schema/考据易错点.md`，模块用法和已知的坑只写一遍。
+
+## 总表：Data 的集中预览视图
+
+`data/*.json` 一实体一文件，PR diff 看字段改动最清楚；但要统览全部数据，用总表：
+
+- `data/gen/*.csv`（17 张，按种类细分）—— **入库产物**，GitHub 网页点开即表格，供 PR 评审；
+- `data/gen/dzdf_Data汇总.xlsx`（17 个 sheet）—— 本地查看，被 gitignore。
+
+两者都由 `python tools/build_data_summary.py` 从 JSON 生成，**禁止手改**。改完 JSON 必须重跑并把 CSV 一起提交，CI 的 `build_data_summary.py --check` 会拦住忘改的情况。完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md) 的「总表：怎么集中预览和评审」。
 
 ## 目录结构
 
@@ -31,12 +40,16 @@ schema/      字段规范（人物/势力/地理/法器/功法/概念）
              + 模块调用速查.md（两个 skill 共用）
              + 考据易错点.md（两个 skill 共用）
 templates/   条目页 wikitext 骨架，段落顺序固定
-data/        Data 页 JSON（六类实体），协作者产出增量 diff
+data/        Data 页 JSON（六类实体），协作者产出增量 diff（唯一事实源）
+  gen/       派生总表：17 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
 pages/       条目页 wikitext 草稿与版式范本（线上为准，不追同步）
 modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
 forms/       PageForms 表单定义
 docs/        规则与规格：page-submission.md（页面投稿规则）
-tools/       stage_pages.py（仓库 → updater 工作区映射）、page-map.json
+tools/       ship.py（生成 → 质检 → 待推，一条命令）、qc_pages.py（L0 机检）、
+             stage_pages.py（仓库 → updater 工作区映射）、
+             build_data_summary.py（Data → 总表 CSV/xlsx，--check 为 CI 门禁）、
+             page-map.json、qc_waivers.json
 reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参照，不参与部署）
 .claude/skills/
   data-compile/   原文 → Data JSON
@@ -93,3 +106,5 @@ schema 字段与条目模板参照掌门路 wiki 的实际数据文件（本仓�
 ## 协作
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+**角色口径**：机长 = 多子多福 Wiki 站负责人，负责本站推送与裁定；站长 = 灰机负责人（平台方），不是本站执行人或裁定人。文档里不再用「站长」指代本站事务。整页批量推送只是初创期特例，非常规操作流程。

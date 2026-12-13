@@ -141,10 +141,12 @@ end
  
 local function addPinJie(jie, pin)
 	local ret = "|品阶=[[:Category:"
- 
+
+	-- 品阶未知（jie 为空）时不建「？阶X」分类：功法/法器/地理原文多未标品阶，
+	-- 一律归入「？阶」既无聚合意义，又制造一批空分类红链（站长 2026-12-13 裁定）。
+	-- 信息框照样显示「？阶」，只是不 addGCategory，也不写分类链接。
 	if not jie or jie == '' then
-		addGCategory("？阶" .. gType)
-		ret = ret .. "？阶" .. gType .. "|？阶]]"
+		return "|品阶=？阶 [[:Category:" .. gType .. "|" .. gType .. "]]"
 	elseif jie == "无" then
 		addGCategory("无品阶" .. gType)
 		ret = ret .. "无品阶" .. gType .. "|无品阶]]"

@@ -2,6 +2,9 @@
 Temp/
 Temp/compile_output/
 
+# 待推送批次（瞬态队列，由 tools/ship.py 生成；推送后即删）
+pending/
+
 # 敏感/无关内容天然不进本仓库，此处仅作防御性声明
 archive/
 *.xlsx

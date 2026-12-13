@@ -1,4 +1,4 @@
-{{#invoke:信息框|item|灵地|{{PAGENAME}}}}
+{{#invoke:信息框|item|地理|{{PAGENAME}}}}
 == 简介 ==
 '''{{PAGENAME}}'''是……
 （请用最简洁的文字描述{{PAGENAME}}的特点）

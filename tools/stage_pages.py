@@ -44,6 +44,7 @@ status / push 去决定能不能推。
 没有工作区就先在 updater 里对该站点 pull 一次 —— 脚本没有基线会拒绝 --stage。
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -223,6 +224,174 @@ def load_baseline(ws):
     return names, latest
 
 
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def push_from_pending(ws, batch, dry=False):
+    """把 ship.py 已过质检的批次灌进工作区。
+
+    闸前移了：质检与分级发生在 ship.py，所以这里不再按「草稿区」拦，
+    改用三道更硬的核对：
+      1. pending 里的成品必须完整；
+      2. 源文件在入队之后没被改过（sha256 对不上就要求重跑 ship.py）；
+      3. 基线里仍没有同名页（若已有，说明线上长出来了，拒绝覆盖）。
+    """
+    pdir = os.path.join(WIKI, "pending", batch)
+    bf = os.path.join(pdir, "_batch.json")
+    if not os.path.isfile(bf):
+        print("找不到批次：%s" % pdir)
+        print("先跑 python tools/ship.py，或 python tools/ship.py --list 看有哪些批次。")
+        return 2
+    with open(bf, encoding="utf-8") as f:
+        meta = json.load(f)
+
+    items = [i for i in meta.get("items", []) if i.get("verdict") == "pass"]
+    baseline, _ = load_baseline(ws)
+    ok, refused = [], []
+    for i in items:
+        staged = os.path.join(pdir, i["dst_name"])
+        if not os.path.isfile(staged):
+            refused.append((i, "pending 里缺这个文件"))
+            continue
+        src = os.path.join(WIKI, i["src"])
+        if os.path.isfile(src) and sha256_of(src) != i["sha256"]:
+            refused.append((i, "源文件入队后被改过"))
+            continue
+        if (baseline is not None and i["dst_name"] in baseline
+                and i.get("kind") != "data"):
+            refused.append((i, "线上已有同名页（基线变了）"))
+            continue
+        ok.append(i)
+
+    print("批次：%s（%s 生成，共 %d 项，通过 %d）"
+          % (batch, meta.get("created", "?"), len(meta.get("items", [])), len(items)))
+    if refused:
+        print("\n【拒绝】%d 项 —— 这些不进工作区：" % len(refused))
+        for i, why in refused:
+            print("  %-14s %s（%s）" % (i["title"], why, i["src"]))
+        if any("改过" in w for _, w in refused):
+            print("  → 源文件改过的，重跑 python tools/ship.py 再灌。")
+        if any("基线" in w for _, w in refused):
+            print("  → 线上已出现的页不覆盖，从批次里剔掉即可。")
+
+    if not ok:
+        print("\n没有可灌入的文件。")
+        return 1 if refused else 0
+
+    dst_dir = os.path.join(ws, "pages")
+    if dry:
+        print("\n--dry-run：以下 %d 个文件将写入 %s：" % (len(ok), dst_dir))
+        for i in ok:
+            print("  [待写] %s  (%s → %s)" % (i["dst_name"], i["src"], i["title"]))
+        print("\n去掉 --dry-run 即写入。")
+        return 0
+
+    os.makedirs(dst_dir, exist_ok=True)
+    print("\n写入 %s：" % dst_dir)
+    for i in ok:
+        stage_copy(os.path.join(pdir, i["dst_name"]),
+                   os.path.join(dst_dir, i["dst_name"]))
+        print("  [写入] %s  (%s → %s)" % (i["dst_name"], i["src"], i["title"]))
+
+    with open(os.path.join(pdir, "_staged"), "w", encoding="utf-8") as f:
+        f.write("%s\n" % len(ok))
+    print("\n共灌入 %d 个文件。批次已标记 _staged。" % len(ok))
+
+    kinds = {}
+    for i in ok:
+        kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
+    if kinds.get("data") and kinds.get("page"):
+        print("\n⚠ 批次里同时有 Data 与正文页：按 doc 第四节，二者必须分两次 push"
+              "（Data 用 bot 账号、正文用人账号）。先推 Data 这批，再推页面。")
+
+    paths = ",".join("pages/" + i["dst_name"] for i in ok)
+    print("\n接下来在 updater GUI 刷一下，然后：")
+    print("  huiji-updater status --site %s --json" % SITE)
+    print("  huiji-updater push --site %s --path %s \\\n"
+          "      --message \"<写清改了什么+依据哪章>\" --dry-run" % (SITE, paths))
+    print("  标题核对无误后去掉 --dry-run 正式推；推完 rm -r pending/%s。" % batch)
+    return 0
+
+
+def sync_all(ws, dry=False):
+    """把工作区刷成「仓库镜像」：仓库有的文件一律按最新内容写入。
+
+    与 --stage 的区别：--stage 只写「线上还没有」的（宁缺勿滥），
+    本模式连「线上已有」的也覆盖 —— 用途只有一个：工作区里躺的是旧稿、
+    与仓库脱节，推上去会倒退，需要先整体刷新。
+
+    安全边界：只写仓库里有映射的文件。社区独有的页面不在 targets 里，
+    不会被碰到；updater 的 push 也只能推工作区里存在的文件。
+    """
+    targets = collect()
+    dst_dir = os.path.join(ws, "pages")
+    same, updated, created = [], [], []
+    for t in targets:
+        src = os.path.join(WIKI, t.src)
+        dst = os.path.join(dst_dir, t.dst_name)
+        if not os.path.isfile(dst):
+            created.append(t)
+            continue
+        a = open(dst, "rb").read().replace(b"\r\n", b"\n")
+        b = open(src, "rb").read().replace(b"\r\n", b"\n")
+        (same if a == b else updated).append(t)
+
+    print("仓库共 %d 个文件 → 工作区：一致 %d / 待刷新 %d / 线上没有 %d"
+          % (len(targets), len(same), len(updated), len(created)))
+
+    def show(tag, items):
+        if not items:
+            return
+        kinds = {}
+        for t in items:
+            k = "Data" if t.is_data else ("条目页" if t.src.startswith("pages/")
+                                         else "框架")
+            kinds[k] = kinds.get(k, 0) + 1
+        print("\n【%s】%d（%s）" % (tag, len(items),
+              "、".join("%s %d" % kv for kv in sorted(kinds.items()))))
+        for t in items:
+            print("  %-22s %s" % (t.title, t.src))
+
+    show("待刷新（工作区是旧版，推了会倒退）", updated)
+    show("线上还没有", created)
+
+    # 线上是否真的没有，看 manifest —— 与「工作区里有没有」是两件事
+    baseline, _ = load_baseline(ws)
+    if baseline is not None:
+        newonline = [t for t in targets if t.dst_name not in baseline]
+        if newonline:
+            kinds = {}
+            for t in newonline:
+                k = "分类页" if t.src.startswith("pages/分类/") else "其他"
+                kinds[k] = kinds.get(k, 0) + 1
+            print("\n【线上还不存在】%d（%s）——全量 push 会把它们一并新建"
+                  % (len(newonline),
+                     "、".join("%s %d" % kv for kv in sorted(kinds.items()))))
+            print("  " + "、".join(t.title for t in newonline[:40])
+                  + ("…" if len(newonline) > 40 else ""))
+
+    if dry:
+        print("\n--dry-run：未写。去掉 --dry-run 即刷新 %d 个文件。"
+              % (len(updated) + len(created)))
+        return 0
+
+    if not (updated or created):
+        print("\n工作区已是最新，无需写入。")
+        return 0
+
+    os.makedirs(dst_dir, exist_ok=True)
+    for t in updated + created:
+        stage_copy(os.path.join(WIKI, t.src), os.path.join(dst_dir, t.dst_name))
+    print("\n已刷新 %d 个文件（%s）。工作区现在与仓库一致。"
+          % (len(updated) + len(created), os.path.relpath(dst_dir, ROOT)))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workspace", default=DEFAULT_WS,
@@ -240,9 +409,19 @@ def main():
                     help="强制重推线上已存在的文件（写仓库相对路径，逗号分隔）。"
                          "用于我们自己建的模块/模板升级，如 modules/Ref_data.lua")
     ap.add_argument("--commands", action="store_true", help="打印后续 updater 命令")
+    ap.add_argument("--from-pending", default="", metavar="批次",
+                    help="把 ship.py 质检过的批次灌进工作区（质检闸在 ship.py，"
+                         "这里只核对 sha256 与基线）。批次名见 ship.py --list")
+    ap.add_argument("--sync-all", action="store_true",
+                    help="把工作区刷成仓库镜像：仓库有的文件全部按最新内容写入"
+                         "（覆盖线上已有的 + 补线上没有的）。用于工作区躺旧稿时")
     args = ap.parse_args()
 
     ws = os.path.abspath(args.workspace)
+    if args.sync_all:
+        return sync_all(ws, args.dry_run)
+    if args.from_pending:
+        return push_from_pending(ws, args.from_pending, args.dry_run)
     baseline, synced = load_baseline(ws)
     targets = collect()
 
@@ -297,6 +476,9 @@ def main():
         print("\n待写合计 %d 个%s" % (len(to_write),
               "（含 %s）" % "、".join(extra) if extra else ""))
 
+    if args.include_pages:
+        print("\n⚠ --include-pages 是「不经 ship.py 的紧急通道」：它不质检、不分档、不留报告。"
+              "\n  日常请用 python tools/ship.py --stage（质检+入队+灌工作区一条命令）。")
     # --also：强制重推我们自己建、线上已存在的文件（模块/模板升级）
     forced_srcs = [s.strip() for s in args.also.split(",") if s.strip()]
     if forced_srcs:

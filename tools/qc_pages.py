@@ -19,7 +19,10 @@
   E8 手写分类没放在文件末尾
   W1 否定式断言（原文未…／无事迹／仅见…）：这类句子等于宣称查遍全书，必须人工确认
   W2 同页内链重复（只做首次出现）
-  W3 页面缺 Data（除概念、战争、分类页）
+  W3 五个实体目录下的页面缺首行信息框（概念/战争/分类/首页/年表不受此限）
+  W4 缺 preload 必备节（史实不足允许暂缺，仅留痕）
+  W5 以「现在」为锚点的相对时间（如今／目前／X年前）：必须换成飞鹰纪年
+  W6 {{需要扩展|N}} 的参数小于页面实际引用的最大章号（参数没跟上补写进度）
 """
 import io
 import json
@@ -47,6 +50,10 @@ MAINT_CATS = {"需要扩展", "正在施工", "需要帮助", "有脚本错误�
 
 NEGATIVE = re.compile(r"原文未|未作任何|未正面描写|未涉及|未写其|未标|"
                       r"无事迹|无其他记载|仅见于|此外无|待后续补|均未")
+
+# 以「现在」为锚点的相对时间（skill 硬禁：一律换算成飞鹰纪年）
+RELATIVE = re.compile(r"如今|目前|眼下|现有|(?<!顿)时下|"
+                      r"(?:[一二三四五六七八九十两]|\d+)年多?前")
 
 
 def load_taxonomy():
@@ -129,6 +136,18 @@ def check_page(path, rel, all_cats, auto_cats):
         for h in heads:
             if h in RETIRED_HEADS:
                 errs.append("E5 用了已废节名「%s」" % h)
+    elif rel.split("/")[0] in TYPES:
+        warns.append("W3 缺少首行 {{#invoke:信息框|item|…}}（实体页信息框必须由 Data 驱动）")
+
+    # W6 「需要扩展」参数是否跟上实际引章
+    mx = 0
+    for cm in re.finditer(r"\{\{Ref\|c+\|(\d+)\}\}", text):
+        mx = max(mx, int(cm.group(1)))
+    for cm in re.finditer(r"\{\{Quote\|[^}]*?第(\d+)章", text):
+        mx = max(mx, int(cm.group(1)))
+    em = re.search(r"\{\{需要扩展\|(\d+)\}\}", text)
+    if em and mx > int(em.group(1)):
+        warns.append("W6 {{需要扩展|%s}} 落后于已引章号（最大 %d）" % (em.group(1), mx))
 
     # E2 正文章节号（排除 {{Ref}} 所在行）
     for i, line in enumerate(text.split("\n"), 1):
@@ -168,6 +187,13 @@ def check_page(path, rel, all_cats, auto_cats):
     for i, line in enumerate(text.split("\n"), 1):
         if NEGATIVE.search(line):
             warns.append("W1 否定断言 L%d：%s" % (i, line.strip()[:40]))
+
+    # W5 相对时间（{{Quote}} 内是原文引文，不改）
+    for i, line in enumerate(text.split("\n"), 1):
+        if "{{Quote" in line:
+            continue
+        if RELATIVE.search(line):
+            warns.append("W5 相对时间 L%d：%s" % (i, line.strip()[:40]))
 
     # W2 内链重复
     seen = {}

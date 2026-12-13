@@ -6,7 +6,7 @@
 
 | 职能 | 内容 | 你怎么用 |
 |---|---|---|
-| **数据源** | `data/` 下六类实体的 JSON | 改字段 → 提 PR → 站长推送 |
+| **数据源** | `data/` 下六类实体的 JSON | 改字段 → 提 PR → 机长推送 |
 | **方法分发** | `schema/` + 两个 skill + `templates/` | clone 下来装进你的 AI 工具，自己用 |
 | **正文草稿** | `pages/` 下的条目 wikitext | 写稿 → review → 你自己贴到灰机 |
 
@@ -23,7 +23,22 @@
 1. Fork，从 `main` 建分支
 2. 加载 `.claude/skills/data-compile/SKILL.md`
 3. 产出 JSON 增量 diff（只写变动的字段）
-4. 提 PR，说明改了哪些条目、依据哪些章节
+4. 在 `3-维基/` 下跑 `python tools/build_data_summary.py` 重生成总表
+5. 提 PR，**把 `data/gen/*.csv` 和 JSON 一起提交**，说明改了哪些条目、依据哪些章节
+
+> 第 4 步不能省：CI 会跑 `build_data_summary.py --check`，JSON 改了而 CSV 没跟着变，PR 直接判失败。
+
+### 总表：怎么集中预览和评审
+
+JSON 是一实体一文件，适合在 PR 里看「改了什么」；要看「整体长什么样」用总表：
+
+- **PR 里评审**：点开 `data/gen/*.csv`（17 张，按种类细分，如 `灵植.csv`、`兵器.csv`、`修行根基.csv`）。GitHub 网页直接渲染成表格，不用下载、不用装软件。
+- **本地查看**：`data/gen/dzdf_Data汇总.xlsx`（17 个 sheet）。xlsx 被 gitignore，不进仓库。
+- **重生成**：改完 JSON 跑 `python tools/build_data_summary.py`，把 CSV 一起提交。
+
+**主从关系：JSON 是唯一源，CSV/xlsx 是派生视图。禁止手改 `data/gen/`**——改了会被下次 build 覆盖，也会被 CI 拦下。分表按 JSON 的「种类/类型」字段，法器四类用掌门路术语（植→灵植、阵→法阵、兵→兵器、物→灵材）；底层 `data/` 仍是六目录（信息框模块硬绑定，改目录等于改渲染链路）。
+
+三层评审各看各的：① PR diff 看字段级改动；② `data/gen/*.csv` 看整体数据；③ 渲染效果只能推送后在灰机看（`ship.py` 静态校验不查渲染）。
 
 ### 路 B · 写正文（不需要 PR）
 
@@ -32,7 +47,7 @@
 1. clone 或 Fork 本仓库
 2. 加载 `.claude/skills/page-compile/SKILL.md`
 3. 拿到 skill 产出的 wikitext
-4. **自己到灰机上编辑保存**——这条路完全不经过 PR，也不需要站长
+4. **自己到灰机上编辑保存**——这条路完全不经过 PR，也不需要机长
 
 也可以把稿子写进 `pages/` 提 PR，让别人 review 之后再贴。长篇或争议内容建议走这条。
 
@@ -49,8 +64,8 @@ clone 下来，把 `.claude/skills/` 和 `schema/` 拷进你的工作区，加�
 灰机禁止 bot 直连 api.php；官方推荐的 HuijiUpdater 需要三样本地状态（工作区、manifest 的 revid 基线、登录态），这些东西 GitHub Actions 里一样都没有。所以：
 
 - **CI 只做校验**（`tools/stage_pages.py --dry-run` + Data JSON 合法性），**不推送任何内容**
-- **推送由站长在本地人工完成**：先 `--dry-run` 预演、看清清单，再正式推
-- 所以你的 PR 合并后，数据要等站长下一次推送才出现在灰机上
+- **推送由机长在本地人工完成**：先 `--dry-run` 预演、看清清单，再正式推
+- 所以你的 PR 合并后，数据要等机长下一次推送才出现在灰机上
 
 正文不受这个限制——你贴上去就生效。
 
@@ -72,7 +87,9 @@ clone 下来，把 `.claude/skills/` 和 `schema/` 拷进你的工作区，加�
 
 **协作者不需要任何凭据。** 改数据走 PR，写正文用你自己的灰机账号。
 
-站长本地推送用的登录态不进仓库、不进 GitHub Secrets、不写进任何页面。
+机长本地推送用的登录态不进仓库、不进 GitHub Secrets、不写进任何页面。
+
+**角色口径**：机长 = 多子多福 Wiki 站负责人（本站推送与裁定）；站长 = 灰机负责人（平台方），不参与本站裁定。整页批量推送仅限初创期特例，不是正规操作流程；维护期禁止用推送代替正常更新链路，详见 `docs/page-submission.md`。
 
 ## 检查清单（提交前）
 
@@ -84,6 +101,7 @@ clone 下来，把 `.claude/skills/` 和 `schema/` 拷进你的工作区，加�
 - [ ] 列表字段是字符串，不是 JSON 数组
 - [ ] 出处只有章节，无行号
 - [ ] 只输出变动字段，不是整份重写
+- [ ] 已跑 `build_data_summary.py`，`data/gen/*.csv` 跟着更新并一起提交
 
 **写正文：**
 

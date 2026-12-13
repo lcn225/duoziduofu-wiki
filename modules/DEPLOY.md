@@ -137,7 +137,7 @@
 
 ## 六、发布通道：HuijiUpdater 工作区（2026-12-11 实测）
 
-本环境**不能直接打 api.php**（Cloudflare 403，连读都拦），也**不能走 updater 的本地 HTTP/MCP**（`/api/health` 通，其余 403：账号需「实名认证 + 机器人」且要有**机长或开发者**，当前账号只有机器人/管理员）。**发布只能由站长在 HuijiUpdater GUI 里手动点。** 本地出好文件即可。
+本环境**不能直接打 api.php**（Cloudflare 403，连读都拦），也**不能走 updater 的本地 HTTP/MCP**（`/api/health` 通，其余 403：账号需「实名认证 + 机器人」且要有**机长或开发者**，当前账号只有机器人/管理员）。**发布只能由机长在 HuijiUpdater GUI 里手动点**（站长是灰机负责人，不是本站执行人或裁定人；本站裁定归机长）。本地出好文件即可。整页批量推送仅限初创期特例，不是正规操作流程。
 
 工作区约定（权威源：`HuijiUpdater/_internal/huiji_updater/ai_templates/wiki-workflow.md`，GUI「AI增强→同步资料」也会写进 `<工作区>/ai/wiki-workflow.md`）：
 

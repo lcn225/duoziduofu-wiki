@@ -1,6 +1,6 @@
 <noinclude>
 这是“灵地信息框”模板。调用方式：
-<pre>{{#invoke:信息框|item|灵地|{{PAGENAME}}}}</pre>
+<pre>{{#invoke:信息框|item|地理|{{PAGENAME}}}}</pre>
 本作的“地理”条目复用本模板（`信息框.lua` 把 `地理` 映射到 `灵地`），
 所以聚落、山川、坊市也走这里。编辑页面以阅读模板文本。
 </noinclude><includeonly>{{infobox

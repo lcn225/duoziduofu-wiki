@@ -44,3 +44,9 @@ jobs:
               sys.exit(1)
           print("Data 页 JSON 全部合法")
           PY
+
+      # A 方案（2026-12-13 定）：data/*.json 是唯一事实源，data/gen/*.csv 是
+      # 派生的只读视图，供 GitHub 网页直接预览评审。改 JSON 忘了重生成 CSV
+      # 就在这里拦住，避免评审者看到的总表和实际数据不一致。
+      - name: 校验 Data 总表产物与 JSON 一致
+        run: python tools/build_data_summary.py --check
