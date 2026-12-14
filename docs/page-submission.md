@@ -94,6 +94,14 @@ python tools/ship.py --stage
 
 「新建」的判据是工作区 manifest（由 pull 生成）。没有 manifest 时脚本拒绝写入 —— 宁可不传，也不能盲推。
 
+> **核对字节的口径（2026-12-14 实测踩坑）**
+> manifest 的 `sha256` 是文件**原始字节**：UTF-8 + LF，**末尾换行原样保留**。
+> 核对只能 `sha256(open(path,'rb').read())`；若先做 CRLF 归一或 `rstrip('\n')` 再算，
+> 会把线上明明已同步的页全判成差异（当天把首页与 10 个人物页全报成不一致，纯假阳性）。
+> 反向的坑同样存在：Windows 的 `core.autocrlf=true` 在检出时写回 CRLF，真同步的文件也会判成差异 ——
+> 这就是仓库 `.gitattributes` 对所有文本类强制 `eol=lf` 的原因。
+> 另：`ship.py --dry-run` 通过 0 项、只剩 E1 拦的 `data/设定/`，才说明线上与仓库真的同步了。
+
 ### 工作区脱节了怎么办（`--sync-all`）
 
 工作区不是仓库的镜像：它由 pull 生成，只在 stage 时被写。如果某次推完忘了 pull，

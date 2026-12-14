@@ -1,5 +1,8 @@
-# 仓库是发布源：线上页面的字节要能逐字复现，工作区 manifest 的 sha256 是「UTF-8 + LF + 无末尾换行」。
-# Windows 上 core.autocrlf=true 会在 checkout 时写回 CRLF，导致本地文件与线上基线哈希对不上，
+# 仓库是发布源：线上页面的字节要能逐字复现。
+# manifest 的 sha256 口径 = 文件【原始字节】，即 UTF-8 + LF + 原样保留末尾换行；
+# 既不做 CRLF 归一，也不 rstrip 末尾换行。核对时必须直接 sha256(file.read_bytes())，
+# 任何「先规范化再算」都会产生假差异（实测把首页、人物页全判成不一致）。
+# Windows 上 core.autocrlf=true 会在 checkout 时写回 CRLF，同样破坏基线，
 # 故对所有文本类产物强制 LF（提交与检出都走 LF）。
 *.wiki   text eol=lf
 *.lua    text eol=lf
