@@ -369,5 +369,14 @@
   "pages/分类/钉.wiki": "分类:钉",
   "pages/分类/镜.wiki": "分类:镜",
   "pages/分类/飞剑.wiki": "分类:飞剑",
-  "pages/分类/飞行法器.wiki": "分类:飞行法器"
+  "pages/分类/飞行法器.wiki": "分类:飞行法器",
+  "data/人物/叶梨儿.json": "Data:人物/叶梨儿.json",
+  "data/人物/郑春花.json": "Data:人物/郑春花.json",
+  "data/人物/郑妍丽.json": "Data:人物/郑妍丽.json",
+  "data/地理/七连寨.json": "Data:地理/七连寨.json",
+  "data/地理/伍家渡.json": "Data:地理/伍家渡.json",
+  "data/法器/金钟罩.json": "Data:法器/金钟罩.json",
+  "data/法器/辟邪符.json": "Data:法器/辟邪符.json",
+  "data/法器/回春生肌丹.json": "Data:法器/回春生肌丹.json",
+  "data/法器/紫阴草.json": "Data:法器/紫阴草.json"
 }
