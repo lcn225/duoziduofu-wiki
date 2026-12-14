@@ -66,24 +66,64 @@ end
 -- ---------------------------------------------------------------- 基础工具
 
 local cache
+local trail = {}   -- 每条通道的尝试结果，只给 debug 看
 
+local function mark(msg)
+	trail[#trail + 1] = msg
+end
+
+-- 依次试三条通道，谁先给出 table 就用谁。
+-- 顺序有讲究：mw.huiji.db 是灰机自己的 Data 索引，站内信息框走的就是它，
+-- 由它读才会把「本页依赖这个 Data 页」记进链接表，data 一改页面才自动失效；
+-- 另两条只是兜底（loadData 只认真 Module 命名空间的 JSON 子页，getContent 不记依赖）。
 local function loadData()
 	if cache ~= nil then return cache or nil end
-	local d
-	local ok, got = pcall(mw.loadData, DATA_TITLE)
-	if ok and type(got) == 'table' then
-		d = got
-	else
-		-- 退回读原文（loadData 的命名空间或解析失败时兜底）
-		local t = mw.title.new(DATA_TITLE)
-		local txt = t and t:getContent()
-		if txt then
-			local ok2, got2 = pcall(mw.text.jsonDecode, txt)
-			if ok2 and type(got2) == 'table' then d = got2 end
+	trail = {}
+
+	local function try(tag, fn)
+		local okk, got = pcall(fn)
+		if not okk then
+			mark(tag .. ' → 报错：' .. tostring(got))
+			return nil
 		end
+		if type(got) == 'table' then
+			mark(tag .. ' → 成功')
+			return got
+		end
+		mark(tag .. ' → 返回 ' .. type(got))
+		return nil
 	end
+
+	local d = try('mw.huiji.db.findOne', function()
+		return mw.huiji.db.findOne({ ['_id'] = DATA_TITLE })
+	end)
+
+	if not d then
+		d = try('mw.loadData', function()
+			return mw.loadData(DATA_TITLE)
+		end)
+	end
+
+	if not d then
+		d = try('title.getContent', function()
+			local t = mw.title.new(DATA_TITLE)
+			local txt = t and t:getContent()
+			if not txt then error('取不到正文', 0) end
+			return mw.text.jsonDecode(txt)
+		end)
+	end
+
 	cache = d or false
 	return cache or nil
+end
+
+-- Data 页的 JSON 由 PHP 解析，`{"3": ...}` 这类数字字符串键会被 PHP 转成整数键 3。
+-- 所以凡按数字取键，字符串和数字两种都要试；只写 t['3'] 在站上一定取到 nil。
+local function nkey(t, k)
+	if type(t) ~= 'table' then return nil end
+	local v = t[k]
+	if v ~= nil then return v end
+	return t[tonumber(k)]
 end
 
 local function num(n)
@@ -284,7 +324,7 @@ function p.hours()
 	local hours = (d.stats or {})['小时'] or {}
 	local max, vals = 1, {}
 	for i = 0, 23 do
-		local v = tonumber(hours[tostring(i)]) or 0
+		local v = tonumber(nkey(hours, i)) or 0
 		vals[i] = v
 		if v > max then max = v end
 	end
@@ -562,7 +602,7 @@ function p.more()
 	local order, labels = { '1', '2', '3', '4' }, { '单更', '双更', '三更', '四更' }
 	local max, total = 1, 0
 	for i = 1, #order do
-		local v = tonumber(dist[order[i]]) or 0
+		local v = tonumber(nkey(dist, order[i])) or 0
 		total = total + v
 		if v > max then max = v end
 	end
@@ -572,7 +612,7 @@ function p.more()
 	out[#out + 1] = cap('更新日节奏（共 ' .. fmt(total) .. ' 个更新日）')
 	out[#out + 1] = '<table style="border-collapse:collapse;table-layout:fixed;width:100%;max-width:560px;font-size:11px;line-height:1.4">'
 	for i = 1, #order do
-		local v = tonumber(dist[order[i]]) or 0
+		local v = tonumber(nkey(dist, order[i])) or 0
 		local pct = total > 0 and (v / total * 100) or 0
 		out[#out + 1] = '<tr><td style="width:44px;color:' .. C.gray .. ';white-space:nowrap">' .. labels[i] .. '</td>'
 			.. '<td style="padding:2px 0">' .. barCell(v / max, i <= 2 and C.bar or C.bar2) .. '</td>'
@@ -580,7 +620,7 @@ function p.more()
 			.. fmt(v) .. ' 天（' .. num(math.floor(pct * 10 + 0.5) / 10) .. '%）</td></tr>'
 	end
 	out[#out + 1] = '</table>'
-	out[#out + 1] = note('「多更日」合计 ' .. fmt((tonumber(dist['2']) or 0) + (tonumber(dist['3']) or 0) + (tonumber(dist['4']) or 0))
+	out[#out + 1] = note('「多更日」合计 ' .. fmt((tonumber(nkey(dist, '2')) or 0) + (tonumber(nkey(dist, '3')) or 0) + (tonumber(nkey(dist, '4')) or 0))
 		.. ' 天；多更靠加章数，单章并未写短。')
 	return table.concat(out, '')
 end
@@ -665,7 +705,7 @@ function p.overview()
 		if n > topN then topN = n end
 	end
 	if topN >= 2 then
-		local rec = ((stats['多更'] or {})['记录'] or {})[tostring(topN)]
+		local rec = nkey((stats['多更'] or {})['记录'], topN)
 		if rec and rec[1] then topDay = rec[1]['日期'] end
 	end
 
@@ -963,7 +1003,7 @@ function p.moretable()
 	}
 	local wrote = 0
 	for _, n in ipairs({ '3', '4' }) do
-		local list = rec[n] or {}
+		local list = nkey(rec, n) or {}
 		for i = 1, #list do
 			local r = list[i]
 			local cs, ws = {}, {}
@@ -980,7 +1020,10 @@ function p.moretable()
 			wrote = wrote + 1
 		end
 	end
-	if wrote == 0 then return nodata() end
+	if wrote == 0 then
+		-- 数据读到了、只是这段时间没有三更／四更日；不能报成「数据未就绪」
+		return note('统计区间内没有三更或四更的更新日。')
+	end
 	out[#out] = nil
 	out[#out + 1] = '|}'
 	return table.concat(out, '\n')
@@ -1063,6 +1106,47 @@ function p.check()
 		'meta.区间 = ' .. tostring((d.meta or {})['区间起']) .. ' → ' .. tostring((d.meta or {})['区间止']),
 		'stats.连更段数 = ' .. tostring(#((d.stats or {})['连更'] or {})),
 	}
+	return '<pre style="font-size:12px;line-height:1.7">' .. table.concat(lines, '\n') .. '</pre>'
+end
+
+-- 诊断：三条读法分别成没成、标题认成什么、Data 页内容模型是什么。
+-- 数据出问题时先用它，比猜快。
+function p.debug()
+	local d = loadData()
+	local okc, t = pcall(mw.title.new, DATA_TITLE)
+	local lines = {
+		'DATA_TITLE = ' .. DATA_TITLE,
+		'最终读到数据：' .. (d and '是' or '否'),
+		'',
+		'通道尝试：',
+	}
+	if #trail == 0 then lines[#lines + 1] = '  （未执行，缓存已命中）' end
+	for i = 1, #trail do lines[#lines + 1] = '  ' .. i .. '. ' .. trail[i] end
+
+	if okc and t then
+		lines[#lines + 1] = ''
+		lines[#lines + 1] = '标题：' .. tostring(t.prefixedText)
+		lines[#lines + 1] = '  exists = ' .. tostring(t.exists)
+		lines[#lines + 1] = '  namespace = ' .. tostring(t.namespace)
+		local okm, cm = pcall(function() return t.contentModel end)
+		lines[#lines + 1] = '  contentModel = ' .. (okm and tostring(cm) or '取不到')
+		local okg, txt = pcall(function() return t:getContent() end)
+		lines[#lines + 1] = '  getContent = ' .. (not okg and '报错'
+			or (txt and ('长度 ' .. #txt) or 'nil'))
+	else
+		lines[#lines + 1] = ''
+		lines[#lines + 1] = 'mw.title.new 直接报错：' .. tostring(t)
+	end
+
+	if d then
+		local keys = {}
+		for k in pairs(d) do keys[#keys + 1] = tostring(k) end
+		table.sort(keys)
+		lines[#lines + 1] = ''
+		lines[#lines + 1] = '顶层键：' .. table.concat(keys, ' / ')
+		lines[#lines + 1] = 'meta.正文章数 = ' .. tostring((d.meta or {})['正文章数'])
+	end
+
 	return '<pre style="font-size:12px;line-height:1.7">' .. table.concat(lines, '\n') .. '</pre>'
 end
 

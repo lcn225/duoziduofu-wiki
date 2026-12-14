@@ -28,6 +28,7 @@
 * <code><nowiki>{{连载图表|more}}</nowiki></code> —— 更新日节奏（单更／双更／三更／四更）
 * <code><nowiki>{{连载图表|all}}</nowiki></code> —— 以上图表全部，沙盒预览用
 * <code><nowiki>{{连载图表|check}}</nowiki></code> —— 自检：读不读得到数据、各节条目数
+* <code><nowiki>{{连载图表|debug}}</nowiki></code> —— 诊断：三条读法（db／loadData／读原文）分别成没成、标题认成什么。数据出问题时先用它
 
 带「表」字的参数输出 <code>class="wikitable"</code>，与条目页表格同款；
 正文因此不必再手抄任何统计数字，叙述只保留定性判断。
