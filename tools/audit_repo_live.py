@@ -63,7 +63,13 @@ def derive_title(rel_path):
 
 
 def repo_titles(repo_root, page_map):
+    """返回 (标题→路径, 未登记文件列表)。
+
+    未登记的文件不进 page-map 就没有线上标题，ship.py 会直接中止；
+    这类文件不参与差集，但要单独报出来，否则会对账“看起来全对”而漏推。
+    """
     titles = {}
+    unregistered = []
     for top in SCAN_DIRS:
         base = os.path.join(repo_root, top)
         if not os.path.isdir(base):
@@ -81,7 +87,9 @@ def repo_titles(repo_root, page_map):
                     title = derive_title(rel)
                 if title:
                     titles.setdefault(title, rel)
-    return titles
+                elif not (top == "modules" and name.endswith(".json")):
+                    unregistered.append(rel)
+    return titles, unregistered
 
 
 def load_live(manifest_path):
@@ -106,7 +114,7 @@ def main(argv=None):
         return 2
 
     page_map = load_page_map(args.repo)
-    repo = repo_titles(args.repo, page_map)
+    repo, unregistered = repo_titles(args.repo, page_map)
     live = load_live(args.manifest)
 
     both = sorted(set(repo) & set(live))
@@ -126,6 +134,11 @@ def main(argv=None):
         for title in repo_only:
             print("  %-40s %s" % (title, repo[title]))
         print()
+        if unregistered:
+            print("⚠ 未登记 page-map（ship.py 会中止，先登记再对账）：")
+            for rel in sorted(unregistered):
+                print("  %s" % rel)
+            print()
 
     print("只在线明细（平台件 / 旧命名残留 / 漏稿，处置见 docs/live-only-pages.md）：")
     for title in live_only:
