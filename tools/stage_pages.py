@@ -34,8 +34,8 @@ status / push 去决定能不能推。
         ⚠ 但「新建的条目页」默认【不写】，要加 --include-pages 才写。
           原因：pages/ 自 2026-12-12 起定位为「正文草稿与互审区」，里面可能
           躺着未定稿的稿子。不设这道闸，一次 --stage 就会把半成品当成新建页推上线。
-          受保护的是 6 个实体子目录（见 DRAFT_DIRS）；pages/ 根下的首页、年表
-          属确定产物，不受影响，照常可推。
+          闸门方向是【白名单】：只有 CONFIRMED_PAGES 列出的确定产物照常可推，
+          pages/ 其余一切文件（含任何子目录）都按草稿处理。见 CONFIRMED_PAGES。
 
     python tools/stage_pages.py --commands
         打印接下来该手敲的 updater 命令（含 --dry-run 预演那条）。
@@ -55,15 +55,16 @@ ROOT = os.path.dirname(WIKI)                           # 工作区根
 DEFAULT_WS = os.path.join(ROOT, "9-外部", "updater_ws")
 MAP_FILE = os.path.join(HERE, "page-map.json")
 
-# pages/ 下这些子目录属于「正文草稿」，里面的新文件默认不进推送清单。
-# pages/ 根下的首页、多子多福大事年表等聚合页是确定产物，不在此列。
-DRAFT_DIRS = (
-    "pages/人物",
-    "pages/功法",
-    "pages/势力",
-    "pages/地理",
-    "pages/概念",
-    "pages/法器",
+# pages/ 下这些文件是「确定产物」，照常可推。其余一律按正文草稿处理：默认不写，
+# 要写必须显式 --include-pages。
+#
+# 方向为什么是白名单而不是「排除草稿目录」：pages/ 由 os.walk 全量扫描，标题直接取
+# 文件名。若按目录列黑名单，新增一个目录忘了登记，里面的半成品就会被静默当成新建页
+# 推上线（2026-12-13 排查发现：pages/概念 改名为 pages/设定 就会触发；同理任何新
+# 目录如 pages/战争 也会触发）。改成白名单后，新增/改名目录自动安全，默认关闸。
+CONFIRMED_PAGES = (
+    "pages/首页.wiki",
+    "pages/多子多福大事年表.wiki",
 )
 
 SITE = "duoziduofu"
@@ -111,8 +112,11 @@ class Target(object):
 
     @property
     def is_draft(self):
-        """是否属于正文草稿区（6 个实体子目录）。新文件默认不推。"""
-        return any(self.src.startswith(d + "/") for d in DRAFT_DIRS)
+        """pages/ 下非确定产物一律算正文草稿。新文件默认不推。
+
+        含任何子目录（人物/设定/专题/分类/将来新增的…）与根下的非确定页。
+        """
+        return self.src.startswith("pages/") and self.src not in CONFIRMED_PAGES
 
 
 def load_map():
@@ -306,8 +310,8 @@ def push_from_pending(ws, batch, dry=False):
     for i in ok:
         kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
     if kinds.get("data") and kinds.get("page"):
-        print("\n⚠ 批次里同时有 Data 与正文页：按 doc 第四节，二者必须分两次 push"
-              "（Data 用 bot 账号、正文用人账号）。先推 Data 这批，再推页面。")
+        print("\nℹ 批次里同时有 Data 与正文页：一次全推即可。本环境只有机器人账号能过 updater"
+              " 的页面同步门槛（机器人+管理员），正文也不例外；分账号是纸面规范，见 doc 第四节。")
 
     paths = ",".join("pages/" + i["dst_name"] for i in ok)
     print("\n接下来在 updater GUI 刷一下，然后：")

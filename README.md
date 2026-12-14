@@ -27,8 +27,8 @@
 
 `data/*.json` 一实体一文件，PR diff 看字段改动最清楚；但要统览全部数据，用总表：
 
-- `data/gen/*.csv`（17 张，按种类细分）—— **入库产物**，GitHub 网页点开即表格，供 PR 评审；
-- `data/gen/dzdf_Data汇总.xlsx`（17 个 sheet）—— 本地查看，被 gitignore。
+- `data/gen/*.csv`（18 张，按种类细分）—— **入库产物**，GitHub 网页点开即表格，供 PR 评审；
+- `data/gen/dzdf_Data汇总.xlsx`（18 个 sheet）—— 本地查看，被 gitignore。
 
 两者都由 `python tools/build_data_summary.py` 从 JSON 生成，**禁止手改**。改完 JSON 必须重跑并把 CSV 一起提交，CI 的 `build_data_summary.py --check` 会拦住忘改的情况。完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md) 的「总表：怎么集中预览和评审」。
 
@@ -41,7 +41,7 @@ schema/      字段规范（人物/势力/地理/法器/功法/概念）
              + 考据易错点.md（两个 skill 共用）
 templates/   条目页 wikitext 骨架，段落顺序固定
 data/        Data 页 JSON（六类实体），协作者产出增量 diff（唯一事实源）
-  gen/       派生总表：17 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
+  gen/       派生总表：18 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
 pages/       条目页 wikitext 草稿与版式范本（线上为准，不追同步）
 modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
 forms/       PageForms 表单定义

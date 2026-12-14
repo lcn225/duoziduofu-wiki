@@ -4,9 +4,15 @@
 </div><!--
 --><div class="col-md-5 col-sm-12" style="margin-bottom:1.5em;"><!--
 --><div class="lighten"><!--
---><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">站点导航</div><!--
+--><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">分类导航</div><!--
 --><div style="padding:1em;text-align:center;"><!--
--->{{首页分类框|link=:分类:人物|text=人物}}{{首页分类框|link=:分类:势力|text=势力}}{{首页分类框|link=:分类:地理|text=地理}}{{首页分类框|link=:分类:功法|text=功法}}{{首页分类框|link=:分类:法器|text=法器}}{{首页分类框|link=:分类:设定|text=设定}}{{首页分类框|link=:分类:事件|text=事件}}
+-->{{首页分类框|link=:分类:人物|text=人物}}{{首页分类框|link=:分类:势力|text=势力}}{{首页分类框|link=:分类:地理|text=地理}}{{首页分类框|link=:分类:功法|text=功法}}{{首页分类框|link=:分类:法器|text=法器}}{{首页分类框|link=:分类:设定|text=设定}}
+</div><!--
+--></div><!--
+--><div class="lighten" style="margin-top:1.5em;"><!--
+--><div class="darken" style="text-align:center;padding:10px 15px;font-weight:bold;line-height:1.8em;">特色条目</div><!--
+--><div style="padding:1em;text-align:center;"><!--
+-->{{首页分类框|link=桂冈|text=桂冈}}{{首页分类框|link=飞鹰门|text=飞鹰门}}{{首页分类框|link=三才幡阵|text=三才幡阵}}{{首页分类框|link=桂冈内宅待遇列表|text=内宅待遇}}{{首页分类框|link=多子多福大事年表|text=大事年表}}
 </div><!--
 --></div><!--
 --><div class="lighten" style="margin-top:1.5em;"><!--
@@ -15,4 +21,6 @@
 --><div style="text-align:right;padding:0 1em 1em;"><small>[[Special:最近更改|查看全部 →]]</small></div><!--
 --></div><!--
 --></div><!--
---></div>__NOTITLE__ __NOCOMMENT__ __NOREC__ __NOTOC__</includeonly><noinclude>本站首页整页布局，由[[表单:首页]]的"站点描述"字段驱动左列内容。因表单保存会把本模板调用移到页首，两列结构必须写在模板内部而非首页正文。使用前请先安装[[模板:首页分类框]]。</noinclude>
+--></div>__NOTITLE__ __NOCOMMENT__ __NOREC__ __NOTOC__</includeonly><noinclude>本站首页整页布局，由[[表单:首页]]的"站点描述"字段驱动左列内容。因表单保存会把本模板调用移到页首，两列结构必须写在模板内部而非首页正文。使用前请先安装[[模板:首页分类框]]。
+
+导航只指向**已建且实存**的分类与页面。`分类:设定`已废弃、`分类:事件`未建，不得再挂进来——否则从首页点开是空页。</noinclude>

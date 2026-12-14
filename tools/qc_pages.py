@@ -17,12 +17,14 @@
   E6 Data JSON 解析失败
   E7 文件缺末尾换行
   E8 手写分类没放在文件末尾
+  E9 正文裸写「飞鹰X年／飞鹰前X年」（应写 {{Year|X}}／{{Year|-X}}；年表章节标题与文档样例除外）
   W1 否定式断言（原文未…／无事迹／仅见…）：这类句子等于宣称查遍全书，必须人工确认
   W2 同页内链重复（只做首次出现）
-  W3 五个实体目录下的页面缺首行信息框（概念/战争/分类/首页/年表不受此限）
+  W3 五个实体目录下的页面缺首行信息框（设定/专题/战争/分类/首页/年表不受此限）
   W4 缺 preload 必备节（史实不足允许暂缺，仅留痕）
   W5 以「现在」为锚点的相对时间（如今／目前／X年前）：必须换成飞鹰纪年
   W6 {{需要扩展|N}} 的参数小于页面实际引用的最大章号（参数没跟上补写进度）
+  W7 Data「最后出场章节」早于页面已引章号（补正文没回填字段，信息框会渲染过时值）
 """
 import io
 import json
@@ -54,6 +56,42 @@ NEGATIVE = re.compile(r"原文未|未作任何|未正面描写|未涉及|未写�
 # 以「现在」为锚点的相对时间（skill 硬禁：一律换算成飞鹰纪年）
 RELATIVE = re.compile(r"如今|目前|眼下|现有|(?<!顿)时下|"
                       r"(?:[一二三四五六七八九十两]|\d+)年多?前")
+
+# 裸写飞鹰纪年（模板 {{Year}} 会生成「飞鹰N年」并链到年表，故正文不得裸写）
+# 匹配：飞鹰1年 / 飞鹰前4年 / 飞鹰 2 年（允许数字与汉字数字、允许空白）
+BARE_YEAR = re.compile(
+    r"飞鹰\s*(前\s*)?([0-9０-９一二三四五六七八九十百零〇两]+)\s*年"
+)
+YEAR_HEADING = re.compile(r"^={2,}\s*飞鹰\s*(?:前\s*)?[0-9０-９一二三四五六七八九十百零〇两]+\s*年\s*={2,}\s*$")
+CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+          "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def cn_year(raw):
+    """把年份参数里的汉字数字转成阿拉伯数字；已是数字则原样返回。"""
+    s = raw.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    if s.isdigit():
+        return str(int(s))
+    if s in CN_NUM:
+        return str(CN_NUM[s])
+    total, unit, digit = 0, 1, 0
+    for ch in s:
+        if ch in CN_NUM:
+            digit = CN_NUM[ch]
+        elif ch == "十":
+            total += (digit or 1) * 10
+            digit, unit = 0, 1
+        elif ch == "百":
+            total += (digit or 1) * 100
+            digit, unit = 0, 1
+        else:
+            return s
+    return str(total + digit)
+
+
+def bare_year_arg(m):
+    n = cn_year(m.group(2))
+    return ("-%s" % n) if m.group(1) else n
 
 
 def load_taxonomy():
@@ -108,7 +146,7 @@ def check_page(path, rel, all_cats, auto_cats):
     if m:
         gtype = m.group(1).strip()
         if gtype not in TYPES:
-            errs.append("E1 首行类型 `%s` 不在五类内（概念页不该调信息框）" % gtype)
+            errs.append("E1 首行类型 `%s` 不在五类内（设定页/专题页不该调信息框）" % gtype)
         elif gtype != rel.split("/")[-2]:
             errs.append("E1 类型 `%s` 与目录 `%s` 不一致" % (gtype, rel.split("/")[-2]))
         else:
@@ -149,12 +187,37 @@ def check_page(path, rel, all_cats, auto_cats):
     if em and mx > int(em.group(1)):
         warns.append("W6 {{需要扩展|%s}} 落后于已引章号（最大 %d）" % (em.group(1), mx))
 
+    # W7 Data「最后出场章节」是否落后于页面已引章号（正文补了新章、字段没跟着改）
+    if m and mx:
+        dp2 = os.path.join(ROOT, "data", rel.split("/")[-2], name + ".json")
+        if os.path.exists(dp2):
+            try:
+                dj = json.load(io.open(dp2, encoding="utf-8"))
+                cm = re.search(r"(\d+)", str(dj.get("最后出场章节") or ""))
+                if cm and int(cm.group(1)) < mx:
+                    warns.append("W7 Data 最后出场章节=第%s章，页面已引至第%d章（字段疑未回填）"
+                                 % (cm.group(1), mx))
+            except Exception:
+                pass
+
     # E2 正文章节号（排除 {{Ref}} 所在行）
     for i, line in enumerate(text.split("\n"), 1):
         if "{{Ref" in line or "{{Quote" in line:
             continue  # 章号只许活在 {{Ref}} 与 {{Quote}} 的署名位
         if re.search(r"第[0-9一二三四五六七八九十]+章", line):
             errs.append("E2 正文含章节号 L%d：%s" % (i, line.strip()[:40]))
+
+    # E9 裸写飞鹰纪年（年表标题是模板链接的锚点，必须裸写；文档里的 nowiki 也不改）
+    for i, line in enumerate(text.split("\n"), 1):
+        if not BARE_YEAR.search(line):
+            continue
+        if rel == "多子多福大事年表.wiki" and YEAR_HEADING.match(line.strip()):
+            continue
+        if "<nowiki>" in line or "{{Quote" in line:
+            continue
+        for bm in BARE_YEAR.finditer(line):
+            errs.append("E9 裸写飞鹰纪年 L%d：%s（应写 {{Year|%s}}）"
+                        % (i, bm.group(0), bare_year_arg(bm)))
 
     # E3 出处节
     if "{{Ref|c|" in text or "{{Ref|cc|" in text:

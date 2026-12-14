@@ -102,7 +102,20 @@ local function addGCategory(cat)
 	gCategory = gCategory .. "[[category:" .. cat .."]]"
 end
  
+-- 种类叶子名可读化：Data.种类 照云端《物事品阶》表 14 列原值填（植），
+-- 但分类叶子用可读名（灵植）——叶子名要自解释（分类体系通则）。
+-- 只映射渲染层，不动底层 data，也不动其余三值（兵/物/阵 暂保持原值）。
+-- 2026-12-13 机长裁定：崖木参是灵植，wiki 分类不能挂「植」。
+local KIND_ALIAS = {
+	["法器"] = { ["植"] = "灵植" }
+}
+ 
 local function addCategory(k, v)
+	local alias = (k == "种类") and KIND_ALIAS[gType] and KIND_ALIAS[gType][v]
+	if alias then
+		v = alias
+	end
+ 
 	if k == "体系" and gType == "功法" then
 		local cat = v .. "系功法"
 		addGCategory(cat)
@@ -119,6 +132,22 @@ local function addCategory(k, v)
 	end
 end
  
+-- 法器形制叶子：Data.器类 取附图 21 形制（飞剑／盾牌／刀…），只加分类；
+-- 信息框「种类」行仍显示该值，保持版面不变（2026-12-14 分类改造）。
+local function addForm(v)
+	addGCategory(v)
+	return "|种类=[[:Category:" .. v .. "|" .. v .. "]]"
+end
+
+-- 云端《物事品阶》粗类 → 本作物事大类改判（2026-12-14 机长裁定）。
+-- 崖木参（植）归「植物」，刃背乌鬣猪一类（兽）归「兽类」，三才幡阵（阵）归「法阵」。
+-- 这样 Data 仍在 data/法器/、首行仍写 |法器|，信息框照常渲染，只有分类根改掉。
+local ROOT_BY_KIND = {
+	["植"] = "植物",
+	["兽"] = "兽类",
+	["阵"] = "法阵",
+}
+
 local function addImage(v)
 	addGCategory("配图")
 	return "|image=" .. v
@@ -210,12 +239,23 @@ function p.item(frame)
 		return ""
 	end
 
-	addGCategory(gType)
- 
+	-- 物事大类改判：法器条目若种类为植／兽／阵，根分类改挂植物／兽类／法阵，
+	-- 不再进 Category:法器（2026-12-14 机长裁定）。其余仍按 gType。
+	local rootCat = ROOT_BY_KIND[data["种类"]] or gType
+	addGCategory(rootCat)
+
 	local str = "{{" .. realType .. "信息框"
 	for k, v in pairs(infobox) do
-		if v == "addPinJie" then
-			str = str .. addPinJie(data["阶"], data["品"])
+			if v == "addPinJie" then
+				if rootCat == gType then
+					str = str .. addPinJie(data["阶"], data["品"])
+				else
+					-- 已改归植物／兽类／法阵的条目不进法器品阶支；
+					-- 信息框照显品阶，分类链接只指根类（2026-12-14）。
+					str = str .. "|品阶=" .. ((data["阶"] and data["阶"] ~= "") and
+						(data["阶"] == "无" and "无品阶" or data["阶"] .. "阶") or "？阶") ..
+						" [[:Category:" .. rootCat .. "|" .. rootCat .. "]]"
+				end
 		elseif v == "addBirthDie" then
 			str = str .. addBirthDie(data["生"], data["卒"])
 		elseif (data[k] and data[k] ~= '') then
@@ -226,7 +266,19 @@ function p.item(frame)
 			elseif v == "addLink" then
 				str = str .. addLink(k, data[k])
 			elseif v == "addCategory" then
-				str = str .. addCategory(k, data[k])
+				if k == "种类" and gType == "法器" then
+					-- 法器种类改读「器类」（附图 21 形制）；「种类」只留作云端粗类、
+					-- 走 ROOT_BY_KIND 判根分类，不再生成旧叶子（兵／物／植／阵）。
+					if data["器类"] and data["器类"] ~= "" then
+						str = str .. addForm(data["器类"])
+					end
+					-- 三才幡阵一类（种类=阵，根已判为法阵）：补挂法阵类型「战阵」
+					if data["种类"] == "阵" then
+						str = str .. addForm("战阵")
+					end
+				else
+					str = str .. addCategory(k, data[k])
+				end
 			elseif v == 3 or k == "本命" then
 				local aCat = {}
 				str = str .. libs.getArrayData(v, k, data[k], true, aCat)

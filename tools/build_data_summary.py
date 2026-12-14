@@ -42,20 +42,26 @@ DATA = os.path.join(WIKI, "data")
 GEN = os.path.join(DATA, "gen")
 XLSX = os.path.join(GEN, "dzdf_Data汇总.xlsx")
 
-FOLDERS = ["人物", "势力", "地理", "功法", "法器", "概念"]
-KIND_ALIAS = {"植": "灵植", "阵": "法阵", "兵": "兵器", "物": "灵材"}
+FOLDERS = ["人物", "势力", "地理", "功法", "法器", "设定"]
+
+# 法器「种类」取值照云端《物事品阶》表 14 列（见 schema/法器.yaml）：
+#   兵=兵器法器 / 物=杂器储具 / 材=材料 / 食=灵食 / 符 / 丹 / 阵 / 兽 / 植 / 鬼
+# 这里只做「视图类名」的友好化，不改底层取值。物是杂器（玉佩、储物袋一类），不是灵材。
+KIND_ALIAS = {
+    "兵": "兵器", "物": "杂器", "材": "灵材", "食": "灵食", "符": "符箓",
+    "丹": "丹药", "阵": "法阵", "兽": "灵兽", "植": "灵植", "鬼": "尸鬼",
+}
 
 
 def sheet_of(folder, obj):
-    if folder in ("人物", "势力"):
+    # 人物/势力/设定：整体一张，不再细分（设定字段统一，类型只作列值）
+    if folder in ("人物", "势力", "设定"):
         return folder
     if folder in ("地理", "功法"):
         return obj.get("种类") or folder
     if folder == "法器":
         k = obj.get("种类") or "法器"
         return KIND_ALIAS.get(k, k)
-    if folder == "概念":
-        return obj.get("类型") or "概念"
     return folder
 
 
@@ -88,14 +94,19 @@ def table_of(items):
 
 
 def render_csv(items):
-    """UTF-8 BOM + LF；BOM 让 GitHub 网页与 Excel 都能正确显示中文。"""
+    """纯文本（LF 换行，不含 BOM）。
+
+    BOM 由写文件时的 encoding='utf-8-sig' 统一添加——这里若再加一次会变成
+    双 BOM，读回时首个字段名被污染成 '\\ufeffid'。GitHub 网页与 Excel 都能
+    正确识别 utf-8-sig 写入的 BOM。
+    """
     fields, rows = table_of(items)
     buf = io.StringIO(newline="")
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(fields)
     for row in rows:
         w.writerow([row.get(k, "") for k in fields])
-    return "\ufeff" + buf.getvalue()
+    return buf.getvalue()
 
 
 def esc(s):
@@ -201,6 +212,12 @@ def main():
         path = os.path.join(GEN, "%s.csv" % name)
         with open(path, "w", encoding="utf-8-sig", newline="") as f:
             f.write(render_csv(items))
+    # 清理已下架的旧 CSV（sheet 改名或合并后残留，别让旧表混进仓库）
+    expected = {"%s.csv" % name for name in buckets}
+    for fn in os.listdir(GEN):
+        if fn.endswith(".csv") and fn not in expected:
+            os.remove(os.path.join(GEN, fn))
+            print("清理旧产物: %s" % fn)
     write_xlsx(buckets)
     print("生成 %d 个 CSV → %s/" % (len(buckets), GEN))
     print("生成 %s" % XLSX)
