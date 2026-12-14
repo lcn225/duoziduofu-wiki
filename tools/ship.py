@@ -119,6 +119,12 @@ def drop_repeated_links(text, name):
     return "".join(out), n
 
 
+# 六类条目之外的辅助数据：不生成条目、不进信息框，但页面要靠它渲染，必须能上站。
+#   连载 = 《专题:连载情况》的图表数据源（模块:连载图表 用 mw.loadData 读）。
+# 加一个新目录前先确认：页面里确实有 invoke 在读它，否则只是给线上塞垃圾。
+AUX_DATA_DIRS = ("连载",)
+
+
 def check_data(path, rel):
     """Data JSON 的额外校验（qc_pages 只看页面，看不到 Data 自身的形状）。"""
     errs = []
@@ -126,8 +132,8 @@ def check_data(path, rel):
     if len(parts) != 2:
         return ["E1 Data 路径层级异常：%s（应为 data/<类型>/<名称>.json）" % rel]
     gtype, fname = parts[0], parts[1]
-    if gtype not in qc_pages.TYPES:
-        errs.append("E1 Data 目录 `%s` 不属五类" % gtype)
+    if gtype not in qc_pages.TYPES and gtype not in AUX_DATA_DIRS:
+        errs.append("E1 Data 目录 `%s` 不属五类、也不在辅助数据白名单" % gtype)
     try:
         with io.open(path, encoding="utf-8") as f:
             obj = json.load(f)

@@ -66,6 +66,27 @@
   MediaWiki 标准模块，通常灰机已有；没有就移植。
 - `Module:数据函数` —— `Module:列表` 也 require 它（用 `getNumJie`、`isArrayData`），部署顺序必须在列表之前。
 
+> **2026-12-14 补充：渲染层依赖闭包已入库（vendored）。**
+> 此前仓库只有「数据映射层」（`模块:信息框`/`数据表`/`列表`/`搜索器`），真正的**渲染引擎**一直在线上、
+> 本地无源码。已用 HuijiUpdater 从线上 pull 回工作区，按原字节复制进仓库：
+>
+> | 文件 | 标题 | 作用 | 上游 |
+> |---|---|---|---|
+> | `templates/模板_Infobox.wiki` | 模板:Infobox | `{{#invoke:Infobox|infobox}}` 薄壳，6 个信息框模板都调它 | 灰机模板库 |
+> | `templates/模板_Navbox.wiki` | 模板:Navbox | `{{#invoke:Navbox|navbox}}` 薄壳，`模块:列表` 的输出载体 | 灰机模板库 |
+> | `modules/Infobox.lua` | 模块:Infobox | 信息框渲染引擎（HTML 输出） | 灰机/掌门路 |
+> | `modules/Navbox.lua` | 模块:Navbox | 导航框渲染引擎 | 灰机/掌门路 |
+> | `modules/Navbar.lua` | 模块:Navbar | Navbox 依赖 | 上游 |
+> | `modules/Color contrast.lua` | 模块:Color contrast | Navbox 依赖（`_styleratio`） | 上游 |
+> | `modules/Arguments.lua` | 模块:Arguments | Navbox / 搜索器依赖 | MediaWiki 标准库 |
+> | `modules/HtmlBuilder.lua` | 模块:HtmlBuilder | Infobox 依赖 | MediaWiki 标准库 |
+>
+> 依赖闭包（已核）：`Infobox → HtmlBuilder`；`Navbox → Navbar / Color contrast / Arguments`。
+> **这 8 个是上游件，不是本作改动**：已登记 `tools/page-map.json`，但 8 页线上均已在基线内，
+> `ship.py` 判定为「线上已有、不动」，不会被推送覆盖。**升级时整件替换，不要在本地改**；
+> 若模板库更新，重新 pull 后覆盖仓库副本即可。文档类 noinclude（`模板:优质模板`/`Documentation`/`Mbox`）
+> 只影响模板页自身的观感，不影响条目渲染，未纳入。
+
 ### 4. 平台能力
 - `mw.huiji.db` —— 灰机自带的 Data 数据库扩展，读取 `Data:` 命名空间。
   不需部署，但要确认多子多福站点已启用 Data 命名空间。

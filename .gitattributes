@@ -1,0 +1,21 @@
+# 仓库是发布源：线上页面的字节要能逐字复现，工作区 manifest 的 sha256 是「UTF-8 + LF + 无末尾换行」。
+# Windows 上 core.autocrlf=true 会在 checkout 时写回 CRLF，导致本地文件与线上基线哈希对不上，
+# 故对所有文本类产物强制 LF（提交与检出都走 LF）。
+*.wiki   text eol=lf
+*.lua    text eol=lf
+*.json   text eol=lf
+*.py     text eol=lf
+*.csv    text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.txt    text eol=lf
+.gitignore text eol=lf
+
+# 二进制/图片，别做换行或 diff 转换
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.xlsx binary
+.gitattributes text eol=lf
