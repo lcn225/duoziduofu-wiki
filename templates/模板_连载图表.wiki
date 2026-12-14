@@ -1,0 +1,40 @@
+<includeonly>{{#invoke:连载图表|{{{1|all}}}}}</includeonly><noinclude>
+'''连载图表'''是 [[模块:连载图表]] 的薄包装，只把参数转给模块，不含任何样式或数字。
+
+用法（一般写在对应表格的位置）：
+
+* <code><nowiki>{{连载图表|lead}}</nowiki></code> —— 首段活句（统计截止日、正文章数）
+* <code><nowiki>{{连载图表|scope}}</nowiki></code> —— 「数据口径」里的区间与跨度
+* <code><nowiki>{{连载图表|overview}}</nowiki></code> —— 总览表
+* <code><nowiki>{{连载图表|slot}}</nowiki></code> —— 时段分布表
+* <code><nowiki>{{连载图表|wdtable}}</nowiki></code> —— 星期对比表
+* <code><nowiki>{{连载图表|wdslot}}</nowiki></code> —— 星期 × 时段交叉表
+* <code><nowiki>{{连载图表|wdband}}</nowiki></code> —— 星期 × 单章字数交叉表
+* <code><nowiki>{{连载图表|gap}}</nowiki></code> —— 章际间隔分布表
+* <code><nowiki>{{连载图表|gaplong}}</nowiki></code> —— 最长间隔 Top5
+* <code><nowiki>{{连载图表|band}}</nowiki></code> —— 单章字数分布表（表下附四分位）
+* <code><nowiki>{{连载图表|longest}}</nowiki></code> / <code><nowiki>{{连载图表|shortest}}</nowiki></code> —— 最长／最短十章
+* <code><nowiki>{{连载图表|monthlytable}}</nowiki></code> —— 逐月表
+* <code><nowiki>{{连载图表|moretable}}</nowiki></code> —— 三更／四更明细
+* <code><nowiki>{{连载图表|daystat}}</nowiki></code> —— 按日字数口径的校验表
+* <code><nowiki>{{连载图表|kpi}}</nowiki></code> —— 指标卡
+* <code><nowiki>{{连载图表|daily}}</nowiki></code> —— 逐日发布热力图
+* <code><nowiki>{{连载图表|hours}}</nowiki></code> —— 24 小时发布分布
+* <code><nowiki>{{连载图表|weekday}}</nowiki></code> —— 星期对比（章数与章均字双条）
+* <code><nowiki>{{连载图表|weekheat}}</nowiki></code> —— 星期 × 时段热力
+* <code><nowiki>{{连载图表|dist}}</nowiki></code> —— 单章字数分布
+* <code><nowiki>{{连载图表|monthly}}</nowiki></code> —— 逐月节奏
+* <code><nowiki>{{连载图表|streak}}</nowiki></code> —— 连更条带（按日历比例，断更留白）＋ 分段明细
+* <code><nowiki>{{连载图表|more}}</nowiki></code> —— 更新日节奏（单更／双更／三更／四更）
+* <code><nowiki>{{连载图表|all}}</nowiki></code> —— 以上图表全部，沙盒预览用
+* <code><nowiki>{{连载图表|check}}</nowiki></code> —— 自检：读不读得到数据、各节条目数
+
+带「表」字的参数输出 <code>class="wikitable"</code>，与条目页表格同款；
+正文因此不必再手抄任何统计数字，叙述只保留定性判断。
+
+全部数字读自 [[Data:连载/连载数据.json]]，模块里不硬编码任何统计值。
+data 重新生成并推送后，图表随之变化，不必改模块或本模板。
+
+为什么图表是表格而不是图片：灰机会过滤正文里的 SVG，正文也放不了活页面；
+用表格加内联样式是唯一能跟着 data 自动更新的画法。
+</noinclude>
