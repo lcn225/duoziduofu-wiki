@@ -319,6 +319,10 @@
   "data/连载/连载数据.json": "Data:连载/连载数据.json",
   "data/人物/陈廷胄.json": "Data:人物/陈廷胄.json",
   "data/人物/惠福.json": "Data:人物/惠福.json",
+  "data/人物/冯孟同.json": "Data:人物/冯孟同.json",
+  "data/人物/吴文昀.json": "Data:人物/吴文昀.json",
+  "data/人物/苏大毛.json": "Data:人物/苏大毛.json",
+  "data/人物/马管家.json": "Data:人物/马管家.json",
   "data/人物/冯珠儿.json": "Data:人物/冯珠儿.json",
   "data/功法/元氏修命经.json": "Data:功法/元氏修命经.json",
   "data/功法/吕氏练气次第论.json": "Data:功法/吕氏练气次第论.json",
@@ -443,5 +447,12 @@
   "pages/设定/灵地.wiki": "灵地",
   "pages/设定/妖兽.wiki": "妖兽",
   "pages/设定/鬼物.wiki": "鬼物",
-  "pages/设定/魔物.wiki": "魔物"
+  "pages/设定/魔物.wiki": "魔物",
+  "data/地理/聚贤村.json": "Data:地理/聚贤村.json",
+  "pages/地理/聚贤村.wiki": "聚贤村",
+  "data/地理/河东沼泽地.json": "Data:地理/河东沼泽地.json",
+  "pages/地理/河东沼泽地.wiki": "河东沼泽地",
+  "data/法器/三才尸阵.json": "Data:法器/三才尸阵.json",
+  "pages/法器/三才尸阵.wiki": "三才尸阵",
+  "pages/分类/沼泽.wiki": "分类:沼泽"
 }

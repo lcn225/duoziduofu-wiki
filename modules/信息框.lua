@@ -276,10 +276,15 @@ function p.item(frame)
 					if data["器类"] and data["器类"] ~= "" then
 						str = str .. addForm(data["器类"])
 					end
-					-- 三才幡阵一类（种类=阵，根已判为法阵）：补挂法阵类型「战阵」
-					if data["种类"] == "阵" then
-						str = str .. addForm("战阵")
+				-- 法阵类型改读「阵类」字段（2026-12-15）：三才幡阵 阵类=战阵，补挂「战阵」；
+				-- 三才尸阵同为阵而非战阵，阵类留空则只做文字显示，不硬挂任何类型叶子。
+				if data["种类"] == "阵" then
+					if data["阵类"] and data["阵类"] ~= "" then
+						str = str .. addForm(data["阵类"])
+					else
+						str = str .. "|种类=" .. data["种类"]
 					end
+				end
 				else
 					str = str .. addCategory(k, data[k])
 				end
