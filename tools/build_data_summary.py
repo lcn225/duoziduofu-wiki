@@ -22,8 +22,8 @@ data/*.json 改了而 data/gen/*.csv 没跟着重生成 → 判失败。
 1. 禁止手改 data/gen/ 下任何文件——那是从 JSON 派生的只读视图。
 2. 新增或改字段后必须重跑本脚本，并把 data/gen/*.csv 一起提交，否则 CI 不过。
 3. 分类按 JSON 的「种类/类型」字段细分；法器四类的 sheet 名用掌门路术语
-   （植→灵植、阵→法阵、兵→兵器、物→灵材）。底层 data 六目录不动
-   （信息框模块硬绑定，改目录等于改渲染链路）。
+   （植→灵植、阵→法阵、兵→兵器、物→灵材）。底层 data 五目录不动
+   （信息框模块硬绑定，改目录等于改渲染链路）。设定页不设 Data，故不在 FOLDERS 内。
 4. 纯标准库实现，不依赖 openpyxl。
 """
 import collections
@@ -42,7 +42,7 @@ DATA = os.path.join(WIKI, "data")
 GEN = os.path.join(DATA, "gen")
 XLSX = os.path.join(GEN, "dzdf_Data汇总.xlsx")
 
-FOLDERS = ["人物", "势力", "地理", "功法", "法器", "设定"]
+FOLDERS = ["人物", "势力", "地理", "功法", "法器"]
 
 # 法器「种类」取值照云端《物事品阶》表 14 列（见 schema/法器.yaml）：
 #   兵=兵器法器 / 物=杂器储具 / 材=材料 / 食=灵食 / 符 / 丹 / 阵 / 兽 / 植 / 鬼
@@ -54,8 +54,8 @@ KIND_ALIAS = {
 
 
 def sheet_of(folder, obj):
-    # 人物/势力/设定：整体一张，不再细分（设定字段统一，类型只作列值）
-    if folder in ("人物", "势力", "设定"):
+    # 人物/势力：整体一张，不再细分
+    if folder in ("人物", "势力"):
         return folder
     if folder in ("地理", "功法"):
         return obj.get("种类") or folder

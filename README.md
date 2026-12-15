@@ -40,8 +40,8 @@ schema/      字段规范（人物/势力/地理/法器/功法/概念）
              + 模块调用速查.md（两个 skill 共用）
              + 考据易错点.md（两个 skill 共用）
 templates/   条目页 wikitext 骨架，段落顺序固定
-data/        Data 页 JSON（六类实体），协作者产出增量 diff（唯一事实源）
-  gen/       派生总表：18 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
+data/        Data 页 JSON（五类实体：人物/势力/地理/法器/功法），协作者产出增量 diff（唯一事实源）
+  gen/       派生总表：20 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
 pages/       条目页 wikitext 草稿与版式范本（线上为准，不追同步）
 modules/     灰机模块源码（数据函数/信息框/数据表/搜索器/Ref）+ Ref/data，部署见 DEPLOY.md
 forms/       PageForms 表单定义
