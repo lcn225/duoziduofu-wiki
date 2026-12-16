@@ -2,6 +2,9 @@
 Temp/
 Temp/compile_output/
 
+# 本地临时区：脚本、备份、QC 报告等，历史上从不提交
+_scratch/
+
 # 待推送批次（瞬态队列，由 tools/ship.py 生成；推送后即删）
 pending/
 

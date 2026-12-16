@@ -132,9 +132,57 @@ narrative_fields:
   - name: 登场章节
     type: string
     desc: 首次出场章节。
+  - name: 状态
+    type: string
+    desc: '当前状态或结局，纪年用 {{Year|N}}，如「{{Year|-4}}身死」「{{Year|1}}夏身死」「{{Year|-4}}重伤，境界跌落练气一层」「在任」。'
+  - name: 门职
+    type: string
+    desc: '门中职司（柱将、阁职、乡侯等），如「上柱」「中柱、执法阁长老、总领山门」「下柱、长岭乡侯」。与「阵职」分列，供势力成员表。'
+  - name: 阵职
+    type: string
+    desc: '三才幡阵阵中职司，如「天幡将」「地幡佐」「游击将」「大盾将」。'
   - name: 备注
     type: string
     desc: 口径说明、推算依据、争议标注。
+
+  # ── 专题名册字段（不进信息框，供 模块:数据表 生成清单页）──
+  # 来源：云端《妻妾清单》《子嗣清单》；两页表格已改为 Data 驱动，勿在页面手抄。
+  - name: 身份
+    type: string
+    desc: '名册判别字段：妻妾／子嗣。模块:数据表 用 where=身份:妻妾 或 :子嗣 过滤，不渲染。'
+  - name: 序号
+    type: string
+    desc: '名册内固定顺序，两位补零（01、02…）。sort=序号 用，避免「10」排在「2」前。'
+  - name: 出身背景
+    type: string
+    desc: '妻妾名册列：出身背景，照云端《妻妾清单》C 列原文。'
+  - name: 内宅职级
+    type: string
+    desc: '妻妾名册列：最新内宅职级，照云端《妻妾清单》D 列。'
+  - name: 孕产与子嗣
+    type: string
+    desc: '妻妾名册列：孕产与子嗣状态，章号用 {{Ref|c|N}}，正文不裸写第X章。'
+  - name: 内宅分工
+    type: string
+    desc: '妻妾名册列：内宅分工，照云端《妻妾清单》G 列。'
+  - name: 性别
+    type: string
+    desc: '子嗣名册列：男／女。'
+  - name: 表序
+    type: string
+    desc: '子嗣名册列：云端《子嗣清单》公式序号，与系统实际排位可能不一致，差异写在「特征」。'
+  - name: 生母
+    type: string
+    desc: '子嗣名册列：生母姓名，与 Data 人物条目同名。'
+  - name: 出生章节
+    type: string
+    desc: '子嗣名册列：{{Ref|c|N}} 模板，章号只在模板参数里。'
+  - name: 词条
+    type: string
+    desc: '子嗣名册列：系统先天词条（如盗窃癖、超雄），与「天赋词条」字段区分。'
+  - name: 特征
+    type: string
+    desc: '子嗣名册列：表序与实排差异、外貌与抽奖等备注。'
 
 # ─────────────────────────────────────────
 # C. 填充策略（照掌门路填会填错的地方）
