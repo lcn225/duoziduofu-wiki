@@ -7,28 +7,31 @@
 本仓库承担三件事：
 
 - **数据源**：`data/` 是 `Data:` 页的单一事实源。改字段走 Fork/PR，**合并后由机长在本地推送**（CI 不推送，原因见下）。`data/gen/` 是它的派生总表视图（只读，不手改）。
-- **方法分发**：`schema/` + 两个 skill + `templates/` 是给协作者拿走的工具包。clone 下来装进自己的 AI 工具，用自己手上的原文产出，不需要碰 PR。
-- **正文草稿**：`pages/` 是条目正文的草稿与评审区。**线上才是正文的权威**——社区在线上编辑是正常行为，仓库不追同步。正文上线靠人工粘贴，规则见 [docs/page-submission.md](docs/page-submission.md)。
+- **方法分发**：`schema/` + 三个 skill + `templates/` 是给协作者拿走的工具包。clone 下来装进自己的 AI 工具，用自己手上的原文产出，不需要碰 PR。
+- **正文草稿**：`pages/` 是条目正文的草稿与评审区。**线上才是正文的权威**——社区在线上编辑是正常行为，仓库不追同步。**已有页面的正文改动由机长手动粘贴上线**，机器人不主动推正文；工具仍产出维基化的文本更新建议（内链、`{{Ref|c|N}}`、`{{Year|N}}`、节序等）供粘贴。规则见 [docs/page-submission.md](docs/page-submission.md)。
 
 > **为什么 CI 不推送**：灰机禁止 bot 直连 api.php；官方推荐的 HuijiUpdater 依赖三样本地状态（工作区、manifest 的 revid 基线、登录态），CI 里一样都没有，重建基线等于盲推。所以 Actions 只校验，推送由机长本地人工做。
 
+> **推送范围（2026-12-19 收紧）**：`Data:` 文件与**新建页面**仍由机长用机器人推送；**已有页面的正文改动改为机长手动粘贴**，机器人只产建议、不推正文。这是收紧，不是放宽——不推 ≠ 不产出。
+
 内容链路：**原文 → 实体数据 → 灰机页面**。原文不进本仓库，每位协作者各自持有。
 
-## 两个 skill，两条产物
+## 三个 skill，三条产物
 
 | Skill | 输入 → 输出 | 交付方式 |
 |---|---|---|
 | `data-compile` | 原文 → `data/` 下的 JSON 增量 diff | 提 PR → 机长推送 |
-| `page-compile` | 原文 → 条目页 wikitext | 自己贴到灰机，或写进 `pages/` 走 PR |
+| `page-compile` | 原文 → 条目页 wikitext | 产出维基化文本更新建议，正文改动最好机长手动粘贴上线 |
+| `wiki-quality` | 已上线的页面 → 品质改造建议（L1：首段/内链/断链/孤立，不管字段与成文） | 产出更新建议，机长手动粘贴，不推送 |
 
-两个 skill 共用 `schema/模块调用速查.md` 与 `schema/考据易错点.md`，模块用法和已知的坑只写一遍。
+`data-compile` 与 `page-compile` 共用 `schema/模块调用速查.md` 与 `schema/考据易错点.md`，模块用法和已知的坑只写一遍。`wiki-quality` 管的是"错不了但难看"，依据灰机帮助手册 + 本站实测，不依赖这两个文件。
 
 ## 总表：Data 的集中预览视图
 
 `data/*.json` 一实体一文件，PR diff 看字段改动最清楚；但要统览全部数据，用总表：
 
-- `data/gen/*.csv`（18 张，按种类细分）—— **入库产物**，GitHub 网页点开即表格，供 PR 评审；
-- `data/gen/dzdf_Data汇总.xlsx`（18 个 sheet）—— 本地查看，被 gitignore。
+- `data/gen/*.csv`（21 张，按种类细分）—— **入库产物**，GitHub 网页点开即表格，供 PR 评审；
+- `data/gen/dzdf_Data汇总.xlsx`（21 个 sheet）—— 本地查看，被 gitignore。
 
 两者都由 `python tools/build_data_summary.py` 从 JSON 生成，**禁止手改**。改完 JSON 必须重跑并把 CSV 一起提交，CI 的 `build_data_summary.py --check` 会拦住忘改的情况。完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md) 的「总表：怎么集中预览和评审」。
 
@@ -37,8 +40,8 @@
 ```
 schema/      字段规范（人物/势力/地理/法器/功法/概念）
              + 世界观基线.md（两作字段语义对照）
-             + 模块调用速查.md（两个 skill 共用）
-             + 考据易错点.md（两个 skill 共用）
+             + 模块调用速查.md（data-compile/page-compile 共用）
+             + 考据易错点.md（data-compile/page-compile 共用）
 templates/   条目页 wikitext 骨架，段落顺序固定
 data/        Data 页 JSON（五类实体：人物/势力/地理/法器/功法），协作者产出增量 diff（唯一事实源）
   gen/       派生总表：21 张分种类 CSV（入库、供 PR 点开评审）+ xlsx（gitignore、本地看）
@@ -54,6 +57,7 @@ reference/   掌门路 wiki 的原始数据表与模板说明（字段/结构参
 .claude/skills/
   data-compile/   原文 → Data JSON
   page-compile/   原文 → 条目页 wikitext
+  wiki-quality/   已上线页面 → 品质改造建议（L1，不推送）
 .github/workflows/validate.yml   只校验，不推送
 ```
 
